@@ -16,7 +16,6 @@ import { FaFileExcel, FaFilePdf, FaPlus, FaEye, FaEdit, FaTrash, FaUpload, FaDow
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import html2pdf from "html2pdf.js";
-import DemandNavigation from "../DemandNavigation";
 import "./AdminVegetableReport.css";
 
 const API_BASE =
@@ -1692,9 +1691,6 @@ const AdminVegetableReport = () => {
 
   return (
     <Container fluid className="px-3" style={{ paddingTop: "60px" }} ref={formRef}>
-      <div className="mb-3">
-        <DemandNavigation />
-      </div>
       <Card className="border-0 shadow-sm mb-3">
         <div className="report-clean-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
           <h4

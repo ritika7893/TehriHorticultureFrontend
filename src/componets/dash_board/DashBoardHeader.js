@@ -74,19 +74,7 @@ function DashBoardHeader() {
               </NavDropdown.Item>
             </NavDropdown>
 
-            <NavDropdown
-              title="डेटा एंट्री"
-              id="basic-nav-dropdown"
-              active={dataEntryRoutes.includes(location.pathname)}
-            >
-              <NavDropdown.Item as={Link} to="/Registration">
-                केंद्रवार एंट्री
-              </NavDropdown.Item>
-              <NavDropdown.Item as={Link} to="/KrishiRegistration">
-                कृषक डेटा एंट्री
-              </NavDropdown.Item>
            
-            </NavDropdown>
 
           
 
