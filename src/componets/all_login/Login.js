@@ -384,9 +384,7 @@ export default function Login() {
                 <div className="login-card">
                   {/* Sprout Icon + Heading */}
                   <div className="text-center mb-4">
-                    <div className="leaf-icon-circle">
-                      <FaLeaf />
-                    </div>
+                   
                     <h3 className="login-title">लॉगिन</h3>
                     <p className="login-subtitle">अपने खाते में प्रवेश करें</p>
                   </div>
