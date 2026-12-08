@@ -11,9 +11,9 @@ function Home() {
     // If user is already authenticated, redirect based on login type
     if (!isLoading && isAuthenticated) {
       if (user && user.loginType === 'demand') {
-        navigate('/DemandGenerate/CenterwiseEntry', { replace: true });
+        navigate('/VegetableReport', { replace: true });
       } else {
-        navigate('/MonthReport', { replace: true });
+        navigate('/AdminVegetableReport', { replace: true });
       }
     }
   }, [isAuthenticated, isLoading, navigate, user]);

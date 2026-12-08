@@ -885,7 +885,7 @@ const AdminFlowerReport = () => {
   };
 
   return (
-    <Container fluid className="px-3" style={{ paddingTop: "60px" }}>
+    <Container fluid className="px-3" style={{ paddingTop: "75px" }}>
       <Card className="border-0 shadow-sm mb-3">
         <div className="report-clean-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
           <h4 style={{ fontSize: "1.15rem", fontWeight: 700, margin: 0 }}>

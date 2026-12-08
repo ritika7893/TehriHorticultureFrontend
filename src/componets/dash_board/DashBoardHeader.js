@@ -35,7 +35,7 @@ function DashBoardHeader() {
   return (
     <Navbar expand="lg" className="bg-body-tertiary Dash-header" fixed="top">
       <Container fluid>
-        <Navbar.Brand as={Link} to="/Dashboard">
+        <Navbar.Brand as={Link} to="/AdminVegetableReport">
           <div className="dash-img d-flex justify-content-between mx-2">
             <img src={UKSasan} className="img-fluid" alt="UK Sasan" />
             <p>Tehri</p>
@@ -45,9 +45,7 @@ function DashBoardHeader() {
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="me-auto">
             {/* Use as={NavLink} to let React Router handle active states and routing */}
-            <Nav.Link as={NavLink} to="/MonthReport">
-              MPR रिपोर्ट
-            </Nav.Link>
+           
           
            
            
@@ -74,15 +72,7 @@ function DashBoardHeader() {
               </NavDropdown.Item>
             </NavDropdown>
 
-            <NavDropdown
-              title="डिमांड"
-              id="demand-nav-dropdown"
-              active={location.pathname === "/DemandView"}
-            >
-              <NavDropdown.Item as={Link} to="/DemandView">
-                डिमांड देखें
-              </NavDropdown.Item>
-            </NavDropdown>
+            
           </Nav>
 
           <Nav className="ms-auto">

@@ -652,7 +652,7 @@ const AdminCategoryReport = ({ category }) => {
           : "सभी पुष्प";
 
   return (
-    <Container fluid className="px-3" style={{ paddingTop: "60px" }}>
+    <Container fluid className="px-3" style={{ paddingTop: "75px" }}>
       <DashBoardHeader />
       <div className="mb-3">
         <Card className="border-0 shadow-sm mb-3">

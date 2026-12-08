@@ -36,7 +36,7 @@ const DemandNavigation = () => {
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="me-auto">
             {/* Standalone Link */}
-            <Nav.Link
+            {/* <Nav.Link
               active={isActive("/DemandGenerate")}
               onClick={() => navigate("/DemandGenerate")}
               style={{
@@ -44,7 +44,7 @@ const DemandNavigation = () => {
               }}
             >
               डिमांड जनरेशन
-            </Nav.Link>
+            </Nav.Link> */}
            
             <NavDropdown
               title="एंट्री"

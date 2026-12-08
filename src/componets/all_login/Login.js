@@ -98,12 +98,12 @@ export default function Login() {
       const timer = setTimeout(() => {
         // Redirect based on loginType stored in auth user object
         if (user && user.loginType === 'demand') {
-          navigate('/DemandGenerate/CenterwiseEntry', { replace: true });
+          navigate('/VegetableReport', { replace: true });
         } else if (user && user.loginType === 'nursery') {
           navigate('/NurseryPhysicalEntry', { replace: true });
         } else {
-          // Default to Dashboard for admin users
-          navigate('/MonthReport', { replace: true });
+          // Default to Admin Vegetable Report for admin users
+          navigate('/AdminVegetableReport', { replace: true });
         }
       }, 1500); // 1.5 second delay
 

@@ -1765,7 +1765,7 @@ const AdminFruitReport = () => {
   };
 
   return (
-    <Container fluid className="px-3" style={{ paddingTop: "60px" }} ref={formRef}>
+    <Container fluid className="px-3" style={{ paddingTop: "75px" }} ref={formRef}>
       <Card className="border-0 shadow-sm mb-3">
         <div className="report-clean-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
           <h4
