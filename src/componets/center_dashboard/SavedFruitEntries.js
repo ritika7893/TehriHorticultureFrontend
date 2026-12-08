@@ -14,12 +14,11 @@ import html2pdf from "html2pdf.js";
 import { FaFileExcel, FaFilePdf } from "react-icons/fa";
 import DemandNavigation from "../DemandNavigation";
 import { useCenter } from "../all_login/CenterContext";
-import "../../componets/center_dashboard/SpicesReport.css";
+import "../../componets/center_dashboard/FruitReport.css";
 
 const API_BASE =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api";
-const COMPONENTS_URL = `${API_BASE}/component-list/`;
-const REPORT_URL = `${API_BASE}/spice-monthly-report/`;
+const REPORT_URL = `${API_BASE}/fruit-monthly-report/`;
 
 const MONTHS = [
   "जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून",
@@ -27,34 +26,33 @@ const MONTHS = [
 ];
 
 const INPUT_FIELDS = [
-  "current_month_sown_area",
-  "previous_month_sown_area",
+  "previous_month_total_area",
+  "current_month_planted_area",
   "damaged_area",
   "current_month_production",
   "previous_month_production",
 ];
 
 const INPUT_LABELS = {
-  current_month_sown_area: "वर्तमान माह में बुवाई / रोपण का कुल क्षेत्रफल",
-  previous_month_sown_area: "गत माह तक बुवाई / रोपण के अन्तर्गत क्षेत्रफल / रोपण के अन्तर्गत क्षेत्रफल / रोपण के अन्तर्गत क्षेत्रफल / रोपण के अन्तर्गत क्षेत्रफल / रोपण के अन्तर्गत क्षेत्रफल",
-  damaged_area: "कीट-व्याधि आदि से प्रभावित क्षेत्रफल",
+  previous_month_total_area: "गत माह तक का कुल क्षेत्रफल",
+  current_month_planted_area: "वर्तमान माह में नवरोपित क्षेत्रफल",
+  damaged_area: "वर्तमान माह में क्षतिग्रस्त क्षेत्रफल",
   current_month_production: "वर्तमान माह उत्पादन",
   previous_month_production: "गत माह तक उत्पादन",
   remarks: "अभ्युक्ति",
 };
 
-// ───────── HEADER CONFIG (single source of truth — ONLY ONCE) ─────────
 const HEADER_GROUPS = [
   { label: "क्र.सं.", colspan: 1, hasSub: false, subHeaders: [] },
-  { label: "मसाले", colspan: 1, hasSub: false, subHeaders: [] },
+  { label: "फल", colspan: 1, hasSub: false, subHeaders: [] },
   {
     label: "क्षेत्रफल",
     colspan: 3,
     hasSub: true,
     subHeaders: [
-      "वर्तमान माह में बुवाई / रोपण का कुल क्षेत्रफल",
-      "गत माह तक बुवाई / रोपण के अन्तर्गत क्षेत्रफल / रोपण के अन्तर्गत क्षेत्रफल / रोपण के अन्तर्गत क्षेत्रफल / रोपण के अन्तर्गत क्षेत्रफल",
-      "माह में कीट-व्याधि, सूखा, अतिवृष्टि आदि कारणों से कुल क्षेत्रफल में क्षति (कॉलम संख्या-5 के सापेक्ष)",
+      "गत माह तक का कुल क्षेत्रफल",
+      "वर्तमान माह में नवरोपित क्षेत्रफल",
+      "माह में कीट-व्याधि, सूखा, बाढ़ आदि कारणों से क्षति",
     ],
   },
   {
@@ -66,7 +64,7 @@ const HEADER_GROUPS = [
   { label: "अभ्युक्ति", colspan: 1, hasSub: false, subHeaders: [] },
   { label: "माह", colspan: 1, hasSub: false, subHeaders: [] },
   { label: "वित्तीय वर्ष", colspan: 1, hasSub: false, subHeaders: [] },
-  { label: "कार्यवाही", colspan: 1, hasSub: false, subHeaders: [] },
+  { label: "प्रभारी का नाम", colspan: 1, hasSub: false, subHeaders: [] },
 ];
 
 const TOTAL_COLUMNS = HEADER_GROUPS.reduce((sum, g) => sum + g.colspan, 0); // = 11
@@ -117,24 +115,14 @@ const formatNumber = (value) => {
   return Number.isFinite(number) ? number.toFixed(2) : "0.00";
 };
 
-const SavedSpicesEntries = () => {
+const SavedFruitEntries = () => {
   const { centerData } = useCenter();
   const centerName = String(centerData?.centerName || "").trim();
-  const currentYear = Number(getCurrentFinancialYear().slice(0, 4));
-  const financialYearOptions = useMemo(
-    () =>
-      Array.from({ length: 6 }, (_, index) => {
-        const startYear = currentYear - 3 + index;
-        return `${startYear}-${startYear + 1}`;
-      }),
-    [currentYear]
-  );
 
-  const [components, setComponents] = useState([]);
   const [records, setRecords] = useState([]);
   const [filterMonth, setFilterMonth] = useState("");
   const [filterFinancialYear, setFilterFinancialYear] = useState("");
-  const [filterSpice, setFilterSpice] = useState("");
+  const [filterFruit, setFilterFruit] = useState("");
   const [entryMonth, setEntryMonth] = useState("");
   const [entryFinancialYear, setEntryFinancialYear] = useState(
     getCurrentFinancialYear()
@@ -142,35 +130,9 @@ const SavedSpicesEntries = () => {
   const [selectedIds, setSelectedIds] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [editingRecord, setEditingRecord] = useState(null);
-  const [loadingComponents, setLoadingComponents] = useState(true);
   const [loadingRecords, setLoadingRecords] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
-
-  const loadComponents = useCallback(async () => {
-    setLoadingComponents(true);
-    try {
-      const response = await fetch(COMPONENTS_URL);
-      const data = await readResponse(response);
-      if (!response.ok) {
-        throw new Error(
-          getErrorMessage(data, "मसालों की सूची प्राप्त नहीं हो सकी।")
-        );
-      }
-      const spiceComponents = getItems(data)
-        .filter((item) => item.investment_name === "मसाले")
-        .sort((first, second) => Number(first.id) - Number(second.id));
-      setComponents(spiceComponents);
-    } catch (error) {
-      console.error("loadSpiceComponents:", error);
-      setMessage({
-        type: "danger",
-        text: error.message || "मसालों की सूची प्राप्त नहीं हो सकी।",
-      });
-    } finally {
-      setLoadingComponents(false);
-    }
-  }, []);
 
   const loadRecords = useCallback(async () => {
     if (!centerName) {
@@ -185,7 +147,7 @@ const SavedSpicesEntries = () => {
       const data = await readResponse(response);
       if (!response.ok) {
         throw new Error(
-          getErrorMessage(data, "मसाला रिपोर्ट प्राप्त नहीं हो सकी।")
+          getErrorMessage(data, "फल रिपोर्ट प्राप्त नहीं हो सकी।")
         );
       }
       const centerKey = centerName.toLocaleLowerCase();
@@ -198,19 +160,15 @@ const SavedSpicesEntries = () => {
         )
       );
     } catch (error) {
-      console.error("loadSpiceReports:", error);
+      console.error("loadFruitReports:", error);
       setMessage({
         type: "danger",
-        text: error.message || "मसाला रिपोर्ट प्राप्त नहीं हो सकी।",
+        text: error.message || "फल रिपोर्ट प्राप्त नहीं हो सकी।",
       });
     } finally {
       setLoadingRecords(false);
     }
   }, [centerName]);
-
-  useEffect(() => {
-    loadComponents();
-  }, [loadComponents]);
 
   useEffect(() => {
     loadRecords();
@@ -227,9 +185,9 @@ const SavedSpicesEntries = () => {
           (!filterFinancialYear ||
             record.financial_year === filterFinancialYear) &&
           (!filterMonth || record.month === filterMonth) &&
-          (!filterSpice || record.spice === filterSpice)
+          (!filterFruit || record.fruit === filterFruit)
       ),
-    [filterFinancialYear, filterMonth, filterSpice, records]
+    [filterFinancialYear, filterMonth, filterFruit, records]
   );
 
   const uniqueFinancialYears = useMemo(
@@ -240,8 +198,8 @@ const SavedSpicesEntries = () => {
     () => [...new Set(records.map((r) => r.month).filter(Boolean))].sort((a, b) => MONTHS.indexOf(a) - MONTHS.indexOf(b)),
     [records]
   );
-  const uniqueSpices = useMemo(
-    () => [...new Set(records.map((r) => r.spice).filter(Boolean))].sort(),
+  const uniqueFruits = useMemo(
+    () => [...new Set(records.map((r) => r.fruit).filter(Boolean))].sort(),
     [records]
   );
 
@@ -300,7 +258,7 @@ const SavedSpicesEntries = () => {
       const payload = {
         id: record.id,
         center_name: centerName,
-        spice: record.spice,
+        fruit: record.fruit,
         ...validateNumericFields(editingRecord),
         prabhari_ka_naam: String(editingRecord.prabhari_ka_naam || "").trim(),
         remarks: String(editingRecord.remarks || "").trim(),
@@ -321,7 +279,7 @@ const SavedSpicesEntries = () => {
       setMessage({ type: "success", text: "प्रविष्टि सफलतापूर्वक अपडेट हुई।" });
       await loadRecords();
     } catch (error) {
-      console.error("updateSpiceReport:", error);
+      console.error("updateFruitReport:", error);
       setMessage({
         type: "danger",
         text: error.message || "प्रविष्टि अपडेट नहीं हो सकी।",
@@ -350,7 +308,7 @@ const SavedSpicesEntries = () => {
       setMessage({ type: "success", text: "चुनी गई प्रविष्टियां हटा दी गईं।" });
       await loadRecords();
     } catch (error) {
-      console.error("deleteSpiceReports:", error);
+      console.error("deleteFruitReports:", error);
       setMessage({
         type: "danger",
         text: error.message || "प्रविष्टियां हटाई नहीं जा सकीं।",
@@ -363,9 +321,9 @@ const SavedSpicesEntries = () => {
   // Build a flat data row (same for all exports)
   const buildRow = (record, index) => [
     index + 1,
-    record.spice || "",
-    formatNumber(record.current_month_sown_area),
-    formatNumber(record.previous_month_sown_area),
+    record.fruit || "",
+    formatNumber(record.previous_month_total_area),
+    formatNumber(record.current_month_planted_area),
     formatNumber(record.damaged_area),
     formatNumber(record.current_month_production),
     formatNumber(record.previous_month_production),
@@ -381,7 +339,7 @@ const SavedSpicesEntries = () => {
   const exportToExcel = async () => {
     try {
       const wb = new ExcelJS.Workbook();
-      const ws = wb.addWorksheet("मसाला प्रविष्टियां", {
+      const ws = wb.addWorksheet("फल प्रविष्टियां", {
         views: [{ state: "frozen", ySplit: 2 }],
       });
 
@@ -497,7 +455,7 @@ const SavedSpicesEntries = () => {
         new Blob([buffer], {
           type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         }),
-        `मसाला_प्रविष्टियां_${new Date().toISOString().split("T")[0]}.xlsx`
+        `फल_प्रविष्टियां_${new Date().toISOString().split("T")[0]}.xlsx`
       );
     } catch (error) {
       console.error("exportToExcel error:", error);
@@ -520,7 +478,7 @@ const SavedSpicesEntries = () => {
 
       // Title
       const title = document.createElement("h3");
-      title.textContent = "सेव की गई मसाला प्रविष्टियां";
+      title.textContent = "सेव की गई फल प्रविष्टियां";
       title.style.textAlign = "center";
       title.style.margin = "0 0 6px 0";
       title.style.fontSize = "16px";
@@ -538,7 +496,7 @@ const SavedSpicesEntries = () => {
         `<strong>केंद्र:</strong> ${centerName || "—"} &nbsp;|&nbsp; ` +
         `<strong>वित्तीय वर्ष:</strong> ${filterFinancialYear || "सभी"} &nbsp;|&nbsp; ` +
         `<strong>माह:</strong> ${filterMonth || "सभी"} &nbsp;|&nbsp; ` +
-        `<strong>मसाला:</strong> ${filterSpice || "सभी"}`;
+        `<strong>फल:</strong> ${filterFruit || "सभी"}`;
       wrapper.appendChild(meta);
 
       // Table
@@ -628,7 +586,7 @@ const SavedSpicesEntries = () => {
       if (!filteredRecords.length) {
         const emptyRow = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = TOTAL_COLUMNS + 1;
+        td.colSpan = TOTAL_COLUMNS;
         td.textContent = "इस चयन के लिए कोई प्रविष्टि उपलब्ध नहीं है।";
         td.style.textAlign = "center";
         td.style.padding = "14px";
@@ -657,7 +615,7 @@ const SavedSpicesEntries = () => {
 
       const opt = {
         margin: 5,
-        filename: `मसाला_प्रविष्टियां_${new Date().toISOString().split("T")[0]}.pdf`,
+        filename: `फल_प्रविष्टियां_${new Date().toISOString().split("T")[0]}.pdf`,
         image: { type: "jpeg", quality: 0.98 },
         html2canvas: {
           scale: 2,
@@ -719,7 +677,7 @@ const SavedSpicesEntries = () => {
               color: "#2a4682",
             }}
           >
-            सेव की गई मसाला प्रविष्टियां
+            सेव की गई फल प्रविष्टियां
           </h4>
           <small>केंद्र: {centerName || "केंद्र उपलब्ध नहीं"}</small>
         </Card.Header>
@@ -737,7 +695,7 @@ const SavedSpicesEntries = () => {
 
       <Card className="border-0 shadow-sm">
         <Card.Header className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-          <strong>सेव की गई मसाला प्रविष्टियां</strong>
+          <strong>सेव की गई फल प्रविष्टियां</strong>
           <div className="d-flex flex-wrap gap-2 align-items-center">
             <Button
               variant="outline-success"
@@ -803,15 +761,15 @@ const SavedSpicesEntries = () => {
               </Form.Select>
             </Form.Group>
             <Form.Group className="col-12 col-md-4">
-              <Form.Label>मसाले के नाम से छांटें</Form.Label>
+              <Form.Label>फल के नाम से छांटें</Form.Label>
               <Form.Select
-                value={filterSpice}
-                onChange={(event) => setFilterSpice(event.target.value)}
+                value={filterFruit}
+                onChange={(event) => setFilterFruit(event.target.value)}
               >
-                <option value="">सभी मसाले</option>
-                {uniqueSpices.map((spice) => (
-                  <option key={spice} value={spice}>
-                    {spice}
+                <option value="">सभी फल</option>
+                {uniqueFruits.map((fruit) => (
+                  <option key={fruit} value={fruit}>
+                    {fruit}
                   </option>
                 ))}
               </Form.Select>
@@ -859,7 +817,7 @@ const SavedSpicesEntries = () => {
                       />
                     </th>
                     <th rowSpan={2} className="align-middle text-center" style={{ fontSize: "0.8rem" }}>क्र.सं.</th>
-                    <th rowSpan={2} className="align-middle text-center" style={{ fontSize: "0.8rem" }}>मसाले</th>
+                    <th rowSpan={2} className="align-middle text-center" style={{ fontSize: "0.8rem" }}>फल</th>
                     <th
                       colSpan={3}
                       className="text-center"
@@ -881,9 +839,9 @@ const SavedSpicesEntries = () => {
                   </tr>
                   {/* Row 2: Sub-headers for grouped columns only */}
                   <tr style={{ background: "#3a5ba0", color: "#fff" }}>
-                    <th className="text-center" style={{ color: "#fff", fontSize: "0.8rem" }}>वर्तमान माह में बुवाई / रोपण का कुल क्षेत्रफल</th>
-                    <th className="text-center" style={{ color: "#fff", fontSize: "0.8rem" }}>गत माह तक बुवाई / रोपण के अन्तर्गत क्षेत्रफल</th>
-                    <th className="text-center" style={{ color: "#fff", fontSize: "0.8rem" }}>माह में कीट-व्याधि, सूखा, अतिवृष्टि आदि कारणों से कुल क्षेत्रफल में क्षति (कॉलम संख्या-5 के सापेक्ष)</th>
+                    <th className="text-center" style={{ color: "#fff", fontSize: "0.8rem" }}>गत माह तक का कुल क्षेत्रफल</th>
+                    <th className="text-center" style={{ color: "#fff", fontSize: "0.8rem" }}>वर्तमान माह में नवरोपित क्षेत्रफल</th>
+                    <th className="text-center" style={{ color: "#fff", fontSize: "0.8rem" }}>वर्तमान माह में कीट-व्याधि, पातन, सूखा, बाढ़, निर्माण आदि कारणों से कुल क्षेत्रफल में क्षति</th>
                     <th className="text-center" style={{ color: "#fff", fontSize: "0.8rem" }}>वर्तमान माह उत्पादन</th>
                     <th className="text-center" style={{ color: "#fff", fontSize: "0.8rem" }}>गत माह तक उत्पादन</th>
                   </tr>
@@ -893,13 +851,13 @@ const SavedSpicesEntries = () => {
                     <tr key={record.id}>
                       <td>
                         <Form.Check
-                          aria-label={`${record.spice} प्रविष्टि चुनें`}
+                          aria-label={`${record.fruit} प्रविष्टि चुनें`}
                           checked={selectedIds.includes(record.id)}
                           onChange={() => toggleSelected(record.id)}
                         />
                       </td>
                       <td>{index + 1}</td>
-                      <td>{record.spice}</td>
+                      <td>{record.fruit}</td>
                       <td>{renderNumericCell(record, INPUT_FIELDS[0])}</td>
                       <td>{renderNumericCell(record, INPUT_FIELDS[1])}</td>
                       <td>{renderNumericCell(record, INPUT_FIELDS[2])}</td>
@@ -986,4 +944,4 @@ const SavedSpicesEntries = () => {
   );
 };
 
-export default SavedSpicesEntries;
+export default SavedFruitEntries;
