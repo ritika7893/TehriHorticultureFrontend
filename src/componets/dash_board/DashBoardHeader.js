@@ -38,7 +38,7 @@ function DashBoardHeader() {
         <Navbar.Brand as={Link} to="/AdminVegetableReport">
           <div className="dash-img d-flex justify-content-between mx-2">
             <img src={UKSasan} className="img-fluid" alt="UK Sasan" />
-            <p>Tehri</p>
+            <p> ADMIN PANEL</p>
           </div>
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="basic-navbar-nav" />

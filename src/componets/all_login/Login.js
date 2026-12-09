@@ -407,7 +407,7 @@ export default function Login() {
                     >
                       <option value="regular">Admin Login</option>
                       <option value="demand">Center Login</option>
-                      <option value="nursery">Nursery Login</option>
+                    
                     </Form.Select>
                   </Form.Group>
 
