@@ -1463,7 +1463,7 @@ const AdminSpicesReport = () => {
         cell.style.border = "1px solid #cbd3e0";
         cell.style.padding = "8px 6px";
         cell.style.backgroundColor = background;
-        cell.style.color = "#1a2a5c";
+        cell.style.setProperty("color", "#000", "important");
         cell.style.textAlign = "center";
         cell.style.fontWeight = "600";
         cell.style.fontSize = "0.82rem";
