@@ -80,6 +80,13 @@ body {
 .card.forgot-card {
     margin-top: 100px;
 }
+.regi-container{
+  margin-top:60px;
+}
+.table-regi tr th {
+  background-color: #13539d;
+  color: #fff;
+}
 .reset-heading {
     background-color: #0B488F !important;
     color: #fff !important;

@@ -54,6 +54,10 @@ function DashBoardHeader() {
               डैशबोर्ड
             </Nav.Link> */}
 
+            <Nav.Link as={NavLink} to="/TrainingRegistration">
+              प्रशिक्षण पंजीकरण
+            </Nav.Link>
+
             <NavDropdown
               title=" रिपोर्ट"
               id="admin-report-nav-dropdown"

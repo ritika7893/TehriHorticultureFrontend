@@ -51,6 +51,7 @@ import VetanMang from "./componets/VetanMang";
 import AdminVetanMang from "./componets/dash_board/AdminVetanMang";
 import AdminMonthAttendance from "./componets/dash_board/AdminMonthAttendance";
 import AdminKishanAavedan from "./componets/KishanBeej/AdminKishanAavedan";
+import TrainingRegistration from "./componets/dash_board/TrainingRegistration";
 import VegetableReport from "./componets/center_dashboard/VegetableReport";
 import SavedVegetableEntries from "./componets/center_dashboard/SavedVegetableEntries";
 import FruitReport from "./componets/center_dashboard/FruitReport";
@@ -85,6 +86,7 @@ function NavbarWrapper() {
     "/AdminFruitReport",
     "/AdminSpicesReport",
     "/AdminFlowerReport",
+    "/TrainingRegistration",
   ]);
   const hiddenPaths = new Set([
     "/Dashboard",
@@ -116,6 +118,7 @@ function NavbarWrapper() {
     "/AdminFruitReport",
     "/AdminSpicesReport",
     "/AdminFlowerReport",
+    "/TrainingRegistration",
     
   ]);
 
@@ -210,6 +213,14 @@ function AppContent() {
           element={
             <ProtectedRoute allowedLoginTypes={["admin"]}>
               <AdminMonthAttendance />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/TrainingRegistration"
+          element={
+            <ProtectedRoute allowedLoginTypes={["admin"]}>
+              <TrainingRegistration />
             </ProtectedRoute>
           }
         />
