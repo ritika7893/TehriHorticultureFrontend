@@ -15,12 +15,14 @@ import {
 import {
   FaEdit,
   FaFileExcel,
+  FaFilePdf,
   FaPlus,
   FaSave,
   FaTimes,
   FaTrash,
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
+import html2pdf from "html2pdf.js";
 
 const API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/training/";
@@ -59,6 +61,8 @@ const FIELD_LABELS = {
   address: "पता",
   farmer_name: "किसान का नाम",
 };
+
+const BUTTON_STYLE = { fontSize: "12px" };
 
 const EMPTY_FORM = {
   subject: "",
@@ -118,6 +122,7 @@ const TrainingRegistration = () => {
   const [excelRows, setExcelRows] = useState([]);
   const [excelErrors, setExcelErrors] = useState([]);
   const [uploadingExcel, setUploadingExcel] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
 
   const loadRecords = useCallback(async () => {
     setLoading(true);
@@ -456,6 +461,131 @@ const TrainingRegistration = () => {
     XLSX.writeFile(workbook, "Training_Registration_Template.xlsx");
   };
 
+  const getReportRows = () =>
+    records.map((record, index) => ({
+      "क्र.सं.": index + 1,
+      विषय: record.subject ?? "",
+      माह: record.month ?? "",
+      "केंद्र का नाम": record.centre_name ?? "",
+      "मोबाइल नंबर": record.mobile_number ?? "",
+      "किसान का नाम": record.farmer_name ?? "",
+      पता: record.address ?? "",
+    }));
+
+  const downloadExcelReport = () => {
+    if (!records.length) return;
+
+    try {
+      const worksheet = XLSX.utils.json_to_sheet(getReportRows());
+      worksheet["!cols"] = [
+        { wch: 8 },
+        { wch: 28 },
+        { wch: 16 },
+        { wch: 22 },
+        { wch: 16 },
+        { wch: 24 },
+        { wch: 40 },
+      ];
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Training Registrations");
+      XLSX.writeFile(
+        workbook,
+        `Training_Registrations_${new Date().toISOString().slice(0, 10)}.xlsx`,
+      );
+    } catch (error) {
+      console.error("downloadTrainingExcelReport:", error);
+      setMessage({
+        type: "danger",
+        text: "Excel रिपोर्ट डाउनलोड नहीं हो सकी।",
+      });
+    }
+  };
+
+  const downloadPdfReport = async () => {
+    if (!records.length) return;
+
+    setExportingPdf(true);
+    setMessage({ type: "", text: "" });
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText =
+      "background:#fff;color:#222;padding:16px;width:1100px;font-family:Poppins,sans-serif;";
+
+    const title = document.createElement("h2");
+    title.textContent = "प्रशिक्षण पंजीकरण सूची";
+    title.style.cssText = "text-align:center;margin:0 0 8px;font-size:20px;";
+    wrapper.appendChild(title);
+
+    const generatedAt = document.createElement("p");
+    generatedAt.textContent = `रिपोर्ट दिनांक: ${new Date().toLocaleDateString("hi-IN")}`;
+    generatedAt.style.cssText =
+      "text-align:right;margin:0 0 12px;font-size:11px;";
+    wrapper.appendChild(generatedAt);
+
+    const table = document.createElement("table");
+    table.style.cssText =
+      "width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;";
+    const headers = [
+      "क्र.सं.",
+      "विषय",
+      "माह",
+      "केंद्र का नाम",
+      "मोबाइल नंबर",
+      "किसान का नाम",
+      "पता",
+    ];
+    const tableHead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+    headers.forEach((text) => {
+      const cell = document.createElement("th");
+      cell.textContent = text;
+      cell.style.cssText =
+        "border:1px solid #777;padding:6px;background:#e8eef5;color:#000;text-align:center;";
+      cell.style.setProperty("color", "#000", "important");
+      headerRow.appendChild(cell);
+    });
+    tableHead.appendChild(headerRow);
+    table.appendChild(tableHead);
+
+    const tableBody = document.createElement("tbody");
+    getReportRows().forEach((row) => {
+      const tableRow = document.createElement("tr");
+      headers.forEach((header) => {
+        const cell = document.createElement("td");
+        cell.textContent = String(row[header] ?? "");
+        cell.style.cssText =
+          "border:1px solid #999;padding:5px;vertical-align:top;word-break:break-word;";
+        tableRow.appendChild(cell);
+      });
+      tableBody.appendChild(tableRow);
+    });
+    table.appendChild(tableBody);
+    wrapper.appendChild(table);
+    document.body.appendChild(wrapper);
+
+    try {
+      await html2pdf()
+        .set({
+          margin: 8,
+          filename: `Training_Registrations_${new Date().toISOString().slice(0, 10)}.pdf`,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#fff" },
+          jsPDF: { unit: "mm", format: "a4", orientation: "landscape" },
+          pagebreak: { mode: ["css", "legacy"] },
+        })
+        .from(wrapper)
+        .save();
+    } catch (error) {
+      console.error("downloadTrainingPdfReport:", error);
+      setMessage({
+        type: "danger",
+        text: "PDF रिपोर्ट डाउनलोड नहीं हो सकी।",
+      });
+    } finally {
+      if (document.body.contains(wrapper)) document.body.removeChild(wrapper);
+      setExportingPdf(false);
+    }
+  };
+
   const handleExcelFile = async (event) => {
     const file = event.target.files?.[0];
     setExcelRows([]);
@@ -617,15 +747,45 @@ const TrainingRegistration = () => {
       )}
 
       <div className="d-flex flex-column flex-xl-row gap-3 justify-content-between align-items-xl-center p-3 mb-3 bg-white border rounded shadow-sm">
-          <h5 className="mb-0">प्रशिक्षण पंजीकरण सूची</h5>
+          <h5 className="mb-0" style={{ fontSize: "18px" }}>
+            प्रशिक्षण पंजीकरण सूची
+          </h5>
           <div className="d-flex flex-wrap gap-2">
             <Button
+              style={BUTTON_STYLE}
               variant="outline-success"
               onClick={downloadExcelTemplate}
               disabled={uploadingExcel}
             >
               <FaFileExcel className="me-2" />
               Excel टेम्पलेट डाउनलोड
+            </Button>
+            <Button
+              style={BUTTON_STYLE}
+              variant="outline-success"
+              onClick={downloadExcelReport}
+              disabled={loading || records.length === 0 || uploadingExcel}
+            >
+              <FaFileExcel className="me-2" />
+              Excel रिपोर्ट डाउनलोड
+            </Button>
+            <Button
+              style={BUTTON_STYLE}
+              variant="outline-danger"
+              onClick={downloadPdfReport}
+              disabled={loading || records.length === 0 || exportingPdf}
+            >
+              {exportingPdf ? (
+                <>
+                  <Spinner animation="border" size="sm" className="me-2" />
+                  PDF बन रही है...
+                </>
+              ) : (
+                <>
+                  <FaFilePdf className="me-2" />
+                  PDF रिपोर्ट डाउनलोड
+                </>
+              )}
             </Button>
             <Form.Control
               type="file"
@@ -636,6 +796,7 @@ const TrainingRegistration = () => {
               style={{ maxWidth: "250px" }}
             />
             <Button
+              style={BUTTON_STYLE}
               variant="success"
               onClick={handleExcelUpload}
               disabled={
@@ -656,7 +817,11 @@ const TrainingRegistration = () => {
                 </>
               )}
             </Button>
-            <Button variant="primary" onClick={openNewRegistrationTab}>
+            <Button
+              style={BUTTON_STYLE}
+              variant="primary"
+              onClick={openNewRegistrationTab}
+            >
               <FaPlus className="me-2" />
               नया पंजीकरण
             </Button>
@@ -803,6 +968,7 @@ const TrainingRegistration = () => {
             </Row>
             <div className="d-flex justify-content-end gap-2 mt-4">
               <Button
+                style={BUTTON_STYLE}
                 type="button"
                 variant="secondary"
                 onClick={() => {
@@ -815,7 +981,12 @@ const TrainingRegistration = () => {
                 <FaTimes className="me-2" />
                 रद्द करें
               </Button>
-              <Button type="submit" variant="primary" disabled={submitting}>
+              <Button
+                style={BUTTON_STYLE}
+                type="submit"
+                variant="primary"
+                disabled={submitting}
+              >
                 {submitting ? (
                   <>
                     <Spinner animation="border" size="sm" className="me-2" />
@@ -854,6 +1025,7 @@ const TrainingRegistration = () => {
                 disabled={loading || records.length === 0}
               />
               <Button
+                style={BUTTON_STYLE}
                 size="sm"
                 variant="danger"
                 onClick={handleDeleteSelected}
@@ -920,6 +1092,7 @@ const TrainingRegistration = () => {
                       <td>
                         <div className="d-flex gap-2">
                           <Button
+                            style={BUTTON_STYLE}
                             size="sm"
                             variant="outline-primary"
                             onClick={() => handleEdit(record)}
@@ -929,6 +1102,7 @@ const TrainingRegistration = () => {
                             संपादित करें
                           </Button>
                           <Button
+                            style={BUTTON_STYLE}
                             size="sm"
                             variant="outline-danger"
                             onClick={() => handleDelete(record)}
