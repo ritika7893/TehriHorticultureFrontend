@@ -295,7 +295,7 @@ const getCenterNameFromUser = (authUser) => {
   return direct ? String(direct).trim() : "";
 };
 const API_DRAGON_FRUIT =
-  "https://horticulturechampawat.in/champawathorticulture/champawathorticulture_backend/api/dragon-fruit-kisan/";
+  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/dragon-fruit-kisan/";
 
 // GET पर ?center_name=... भेजने पर सर्वर खाली मिलने पर 404 दे देता है,
 // इसलिए पूरी सूची लेकर केंद्र छानना frontend पर ही किया जाता है (portal जैसा)।
