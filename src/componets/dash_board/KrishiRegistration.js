@@ -45,106 +45,63 @@ const roundTo2Decimals = (value) => {
   return isNaN(num) ? 0 : Math.round(num * 100) / 100;
 };
 
-const validKendraNames = [
-  "अखोरी",
-  "अंजनीसैंण",
-  "अच्चरीखूंट",
-  "गाजा",
-  "गर्केत",
-  "घनसाली",
-  "घुत्तू",
-  "चम्बा",
-  "जड़ीपानी",
-  "जौनपुर",
-  "टिहरी",
-  "थत्यूड़",
-  "थौलधार",
-  "देवदर्शनी",
-  "देवप्रयाग",
-  "धनोल्टी",
-  "नंदगांव",
-  "नैनबाग",
-  "नरेन्द्रनगर",
-  "न्योली",
-  "पंतवारी",
-  "पवखाल",
-  "पावकी देवी",
-  "प्रतापनगर",
-  "बौराड़ी",
-  "बाचेलीखाल",
-  "भवान",
-  "भेदियाना",
-  "भिलंगना",
-  "मरौड़ा",
-  "मुनि की रेती",
-  "म्याणी",
-  "राजाखेत",
-  "लंबगांव",
-  "लेसर",
-  "वली",
-  "श्रीकोट",
-  "सबली",
-  "हुलानाखाल",
-  "हिंडोलाखाल",
-  "हिसरियाखाल",
-  "फकोट",
-  "कमांद",
-  "कोड़ी",
-  "कुमाल्डा",
-  "कीर्तिनगर",
-  "छाम",
+const centerDetails = [
+  { vikas_khand_name: "भिलंगना", vidhan_sabha_name: "घनसाली", center_name: "अखोरी" },
+  { vikas_khand_name: "भिलंगना", vidhan_sabha_name: "घनसाली", center_name: "घनसाली" },
+  { vikas_khand_name: "भिलंगना", vidhan_sabha_name: "घनसाली", center_name: "घुत्तू" },
+  { vikas_khand_name: "भिलंगना", vidhan_sabha_name: "घनसाली", center_name: "हुलानाखाल" },
+  { vikas_khand_name: "भिलंगना", vidhan_sabha_name: "घनसाली", center_name: "पवखाल" },
+  { vikas_khand_name: "चम्बा", vidhan_sabha_name: "टिहरी", center_name: "बौराड़ी" },
+  { vikas_khand_name: "चम्बा", vidhan_sabha_name: "टिहरी", center_name: "चम्बा" },
+  { vikas_khand_name: "चम्बा", vidhan_sabha_name: "टिहरी", center_name: "गजा" },
+  { vikas_khand_name: "चम्बा", vidhan_sabha_name: "टिहरी", center_name: "जड़ीपानी" },
+  { vikas_khand_name: "देवप्रयाग", vidhan_sabha_name: "देवप्रयाग", center_name: "बचेलीखाल" },
+  { vikas_khand_name: "देवप्रयाग", vidhan_sabha_name: "देवप्रयाग", center_name: "हिंडोलाखाल" },
+  { vikas_khand_name: "देवप्रयाग", vidhan_sabha_name: "देवप्रयाग", center_name: "हिसरियाखाल" },
+  { vikas_khand_name: "जाखणीधार", vidhan_sabha_name: "टिहरी", center_name: "अंजनीसैंण" },
+  { vikas_khand_name: "जाखणीधार", vidhan_sabha_name: "टिहरी", center_name: "नंदगांव" },
+  { vikas_khand_name: "जाखणीधार", vidhan_sabha_name: "टिहरी", center_name: "राजाखेत" },
+  { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "भवान" },
+  { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "भेदियाना" },
+  { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "धनोल्टी" },
+  { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "गरखेत" },
+  { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "कुमाल्डा" },
+  { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "मरौड़ा" },
+  { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "म्याणी" },
+  { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "नैनबाग" },
+  { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "पंतवारी" },
+  { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "साबली" },
+  { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "श्रीकोट" },
+  { vikas_khand_name: "जौनपुर", vidhan_sabha_name: "धनोल्टी", center_name: "थत्यूड़" },
+  { vikas_khand_name: "कीर्तिनगर", vidhan_sabha_name: "देवप्रयाग", center_name: "आच्चरीखूंट" },
+  { vikas_khand_name: "कीर्तिनगर", vidhan_sabha_name: "देवप्रयाग", center_name: "हिसरियाखाल" },
+  { vikas_khand_name: "कीर्तिनगर", vidhan_sabha_name: "देवप्रयाग", center_name: "कीर्तिनगर" },
+  { vikas_khand_name: "कीर्तिनगर", vidhan_sabha_name: "देवप्रयाग", center_name: "न्युली" },
+  { vikas_khand_name: "नरेन्द्रनगर", vidhan_sabha_name: "नरेन्द्रनगर", center_name: "फकोट" },
+  { vikas_khand_name: "नरेन्द्रनगर", vidhan_sabha_name: "नरेन्द्रनगर", center_name: "लेसर" },
+  { vikas_khand_name: "नरेन्द्रनगर", vidhan_sabha_name: "नरेन्द्रनगर", center_name: "मुनि की रेती" },
+  { vikas_khand_name: "नरेन्द्रनगर", vidhan_sabha_name: "नरेन्द्रनगर", center_name: "पावकी देवी" },
+  { vikas_khand_name: "प्रतापनगर", vidhan_sabha_name: "प्रतापनगर", center_name: "कोर्दी" },
+  { vikas_khand_name: "प्रतापनगर", vidhan_sabha_name: "प्रतापनगर", center_name: "लंबगांव" },
+  { vikas_khand_name: "प्रतापनगर", vidhan_sabha_name: "प्रतापनगर", center_name: "प्रतापनगर" },
+  { vikas_khand_name: "थौलधार", vidhan_sabha_name: "धनोल्टी", center_name: "छाम" },
+  { vikas_khand_name: "थौलधार", vidhan_sabha_name: "धनोल्टी", center_name: "देवदर्शनी" },
+  { vikas_khand_name: "थौलधार", vidhan_sabha_name: "धनोल्टी", center_name: "कमांद" },
+  { vikas_khand_name: "थौलधार", vidhan_sabha_name: "धनोल्टी", center_name: "पाली" },
 ];
 
-// Updated center options with exact names from your list
-const centerOptions = [
-  "अखोरी",
-  "अंजनीसैंण",
-  "अच्चरीखूंट",
-  "गाजा",
-  "गर्केत",
-  "घनसाली",
-  "घुत्तू",
-  "चम्बा",
-  "जड़ीपानी",
-  "जौनपुर",
-  "टिहरी",
-  "थत्यूड़",
-  "थौलधार",
-  "देवदर्शनी",
-  "देवप्रयाग",
-  "धनोल्टी",
-  "नंदगांव",
-  "नैनबाग",
-  "नरेन्द्रनगर",
-  "न्योली",
-  "पंतवारी",
-  "पवखाल",
-  "पावकी देवी",
-  "प्रतापनगर",
-  "बौराड़ी",
-  "बाचेलीखाल",
-  "भवान",
-  "भेदियाना",
-  "भिलंगना",
-  "मरौड़ा",
-  "मुनि की रेती",
-  "म्याणी",
-  "राजाखेत",
-  "लंबगांव",
-  "लेसर",
-  "वली",
-  "श्रीकोट",
-  "सबली",
-  "हुलानाखाल",
-  "हिंडोलाखाल",
-  "हिसरियाखाल",
-  "फकोट",
-  "कमांद",
-  "कोड़ी",
-  "कुमाल्डा",
-  "कीर्तिनगर",
-  "छाम",
+const validKendraNames = [
+  ...new Set(centerDetails.map((item) => item.center_name)),
 ];
+const centerOptions = validKendraNames;
+
+const getUniqueCenterDetails = (centerName) => {
+  const matches = centerDetails.filter(
+    (item) => item.center_name === centerName,
+  );
+
+  return matches.length === 1 ? matches[0] : null;
+};
 
 // Static options for form fields
 const staticCategoryOptions = [
@@ -591,6 +548,33 @@ const KrishiRegistration = () => {
           vidhan_sabha_name: "",
         }));
       }
+      return;
+    }
+
+    const centerData = getUniqueCenterDetails(centerName);
+
+    if (centerData) {
+      const vikasData = {
+        vikas_khand_name: centerData.vikas_khand_name,
+        vidhan_sabha_name: centerData.vidhan_sabha_name,
+      };
+
+      if (isEditMode) {
+        setEditingVikasKhandData(vikasData);
+        setEditingValues((prev) => ({
+          ...prev,
+          vikas_khand_name: vikasData.vikas_khand_name,
+          vidhan_sabha_name: vikasData.vidhan_sabha_name,
+        }));
+      } else {
+        setVikasKhandData(vikasData);
+        setFormData((prev) => ({
+          ...prev,
+          vikas_khand_name: vikasData.vikas_khand_name,
+          vidhan_sabha_name: vikasData.vidhan_sabha_name,
+        }));
+      }
+
       return;
     }
 
@@ -3149,6 +3133,16 @@ const KrishiRegistration = () => {
         // If center changes, fetch vikas khand data and reset related fields
         if (name === "center_name") {
           if (value) {
+            const centerData = getUniqueCenterDetails(value);
+            if (centerData) {
+              updatedFormData.vikas_khand_name =
+                centerData.vikas_khand_name;
+              updatedFormData.vidhan_sabha_name =
+                centerData.vidhan_sabha_name;
+            } else {
+              updatedFormData.vikas_khand_name = "";
+              updatedFormData.vidhan_sabha_name = "";
+            }
             fetchVikasKhandData(value);
             // Fetch supplied item options for this center
             fetchSuppliedItemsForCenter(value);
