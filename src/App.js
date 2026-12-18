@@ -60,6 +60,8 @@ import FlowerReport from "./componets/center_dashboard/FlowerReport";
 import SavedFruitEntries from "./componets/center_dashboard/SavedFruitEntries";
 import SavedFlowerEntries from "./componets/center_dashboard/SavedFlowerEntries";
 import SavedSpicesEntries from "./componets/center_dashboard/SavedSpicesEntries";
+import KisanAavedan from "./componets/kishanavedan/KisanAvedan";
+import DragfruitsAndKiwi from "./componets/kishanavedan/DragfruitsAndKiwi";
 
 
 // Navbar wrapper component that uses useAuth (must be inside AuthProvider)
@@ -87,6 +89,8 @@ function NavbarWrapper() {
     "/AdminSpicesReport",
     "/AdminFlowerReport",
     "/TrainingRegistration",
+    "/KisanAvedan",
+    "/DragfruitsAndKiwi"
   ]);
   const hiddenPaths = new Set([
     "/Dashboard",
@@ -119,6 +123,8 @@ function NavbarWrapper() {
     "/AdminSpicesReport",
     "/AdminFlowerReport",
     "/TrainingRegistration",
+    "/KisanAvedan",
+    "/DragfruitsAndKiwi"
     
   ]);
 
@@ -184,6 +190,23 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
+         <Route
+          path="/KisanAvedan"
+          element={
+            <ProtectedRoute allowedLoginTypes={["demand"]}>
+              <KisanAavedan />
+            </ProtectedRoute>
+          }
+        />
+         <Route
+          path="/DragfruitsAndKiwi"
+          element={
+            <ProtectedRoute allowedLoginTypes={["demand"]}>
+              <DragfruitsAndKiwi />
+            </ProtectedRoute>
+          }
+        />
+        
         <Route
           path="/VegetableReport"
           element={

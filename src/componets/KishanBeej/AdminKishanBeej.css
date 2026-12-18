@@ -78,6 +78,19 @@
   box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 
+.admin-tab-count {
+  min-width: 22px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.08);
+  font-size: 11px;
+  text-align: center;
+}
+
+.tab-btn.active .admin-tab-count {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 /* Filters */
 .admin-filters {
   display: flex;
@@ -139,7 +152,7 @@
 /* Table */
 .table-responsive {
   background: #fff;
-  border-radius: 12px;
+
   box-shadow: 0 4px 12px rgba(0,0,0,0.05);
   overflow-x: auto;
   overflow-y: hidden;
@@ -152,12 +165,12 @@
 }
 
 .admin-table th {
-  background: #f8fafc;
+  background: #a7b2bd;
   padding: 14px 16px;
   text-align: left;
   font-weight: 600;
   font-size: 14px;
-  color: #334155;
+  color: #334155 !important;
   border-bottom: 1px solid #e2e8f0;
   white-space: nowrap;
 }
@@ -312,6 +325,7 @@
   background: #fef2f2;
   color: #991b1b;
   font-weight: 600;
+  margin-top: 83px;
 }
 
 /* =========================================================
@@ -885,6 +899,67 @@ body.admin-application-view-open {
   font-weight: 700;
 }
 
+.print-array-table {
+  font-size: 9pt;
+}
+
+.print-array-table th {
+  border: 1px solid #555;
+  padding: 2mm;
+  background: #f2f2f2;
+  text-align: left;
+  vertical-align: top;
+}
+
+.admin-print-empty {
+  margin: 0;
+  color: #64748b;
+}
+
+.admin-form-page {
+  margin-top: 8mm;
+  padding-top: 5mm;
+  border-top: 1px solid #94a3b8;
+}
+
+.admin-form-page-title {
+  margin: 0 0 5mm;
+  color: #111827;
+  text-align: center;
+  font-size: 15pt;
+}
+
+.admin-form-section-title {
+  margin: 5mm 0 2mm;
+  font-size: 11pt;
+}
+
+.admin-form-list {
+  padding-left: 7mm;
+}
+
+.admin-form-list li {
+  margin: 2mm 0;
+  line-height: 1.5;
+}
+
+.admin-form-note {
+  margin: 3mm 0;
+  font-size: 9pt;
+}
+
+.admin-signature {
+  margin-top: 8mm;
+  text-align: right;
+  line-height: 2;
+}
+
+.admin-consent-record + .admin-consent-record {
+  margin-top: 8mm;
+  padding-top: 5mm;
+  border-top: 1px dashed #94a3b8;
+}
+
 .print-list {
   margin: 0;
   padding-left: 7mm;
@@ -1353,6 +1428,129 @@ body.admin-application-view-open {
   }
 }
 
+/* ============================================================
+   PRINT PREVIEW TOOLBAR (दस्तावेज़ टैब + प्रिंट चयन)
+   ------------------------------------------------------------
+   दस्तावेज़ का टेक्स्ट/संरचना adminPrintDocs.js से आता है और
+   adminPrintStyle.js की ही CSS स्क्रीन व प्रिंट दोनों पर लगती है।
+   ============================================================ */
+
+.admin-print-toolbar {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 20px;
+  background: #f4f7f4;
+  border-bottom: 1px solid #d5ddd5;
+}
+
+.admin-print-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-print-tab {
+  border: 1px solid #c6cdc4;
+  background: #fff;
+  color: #4a5a50;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.admin-print-tab:hover { border-color: #2563eb; color: #1e3a8a; }
+
+.admin-print-tab.active {
+  background: #2563eb;
+  border-color: #1e3a8a;
+  color: #fff;
+}
+
+.admin-print-checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-print-checks-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #4a5a50;
+}
+
+.admin-print-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #c6cdc4;
+  background: #fff;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #4a5a50;
+  cursor: pointer;
+  user-select: none;
+}
+
+.admin-print-check.on {
+  border-color: #1e3a8a;
+  color: #1e3a8a;
+  background: #eef3ff;
+  font-weight: 600;
+}
+
+.admin-print-doc-btn {
+  border: 1px solid #c6cdc4;
+  background: #fff;
+  color: #1e3a8a;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-print-doc-btn:hover { border-color: #2563eb; }
+
+.preview-modal-body .admin-print-sheet {
+  display: block !important;
+  width: 210mm !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  background: #fff !important;
+}
+
+.preview-modal-body .admin-print-sheet > .scheme-doc {
+  background: #fff;
+  margin: 0 auto 16px;
+  min-height: 297mm;
+  padding: 12mm;
+  box-sizing: border-box;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+}
+
+@media (max-width: 900px) {
+  .preview-modal-body .admin-print-sheet > .scheme-doc {
+    min-height: 0;
+    padding: 18px 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-print-toolbar { padding: 10px 12px !important; }
+}
+
 @media (max-width: 768px) {
   .application-preview-overlay { padding: 10px !important; }
   .application-preview-modal {
@@ -1552,4 +1750,3 @@ body.admin-application-view-open {
     page-break-inside: avoid !important;
   }
 }
-
