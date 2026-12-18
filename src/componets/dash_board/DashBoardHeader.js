@@ -65,9 +65,9 @@ function DashBoardHeader() {
               वेतन मांग
             </Nav.Link>
 
-            <Nav.Link as={NavLink} to="/AdminMonthAttendance">
+            {/* <Nav.Link as={NavLink} to="/AdminMonthAttendance">
               मासिक उपस्थिति
-            </Nav.Link>
+            </Nav.Link> */}
             <Nav.Link as={NavLink} to="/AdminKishanAavedan">
             किसान आवेदन
             </Nav.Link>

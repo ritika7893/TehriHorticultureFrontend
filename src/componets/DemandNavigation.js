@@ -5,7 +5,7 @@ import Navbar from "react-bootstrap/Navbar";
 import NavDropdown from "react-bootstrap/NavDropdown";
 import UKSasan from "../assets/images/UkSasan.png";
 import "../assets/css/topnavbar.css";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useCenter } from "./all_login/CenterContext";
 
@@ -45,7 +45,16 @@ const DemandNavigation = () => {
             >
               डिमांड जनरेशन
             </Nav.Link>
-           
+             {/* <Nav.Link
+              active={isActive("/MonthAttendance")}
+              onClick={() => navigate("/MonthAttendance")}
+              style={{
+                fontWeight: isActive("/MonthAttendance") ? "bold" : "normal",
+              }}
+            >
+              मासिक उपस्थिति
+            </Nav.Link> */}
+            
             <NavDropdown
               title="एंट्री"
               id="entry-nav-dropdown"
