@@ -196,7 +196,7 @@ const SELECTED_SECTIONS = {
   consent: "consentPrint",
   anudan: "anudanPrint",
 };
-const API_MEDIA_BASE = "https://horticulturechampawat.in/champawathorticulture/champawathorticulture_backend";
+const API_MEDIA_BASE = "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend";
 const MAX_DOC_BYTES = 5 * 1024 * 1024;
 // scope: "documents" → document_details, scope: "personal" → personal_details
 const DOC_FIELDS = [

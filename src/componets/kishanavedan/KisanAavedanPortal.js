@@ -20,9 +20,9 @@ const getCenterNameFromUser = (authUser) => {
 };
 
 const API_FENCING =
-  "https://horticulturechampawat.in/champawathorticulture/champawathorticulture_backend/api/fencing-kisan/";
+  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/fencing-kisan/";
 const API_FENCING_LAND_DETAILS =
-  "https://horticulturechampawat.in/champawathorticulture/champawathorticulture_backend/api/fencing-land-details/";
+  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/fencing-land-details/";
 
 const centerStore = { value: "" };
 const readCenterName = () => (centerStore.value || "").trim();
