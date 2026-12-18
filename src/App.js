@@ -256,6 +256,15 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
+         <Route
+          path="/AdminKishanAavedan"
+          element={
+            <ProtectedRoute allowedLoginTypes={["admin"]}>
+              <AdminKishanAavedan />
+            </ProtectedRoute>
+          }
+        />
+        
         <Route
           path="/MonthAttendance"
           element={

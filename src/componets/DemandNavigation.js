@@ -36,7 +36,7 @@ const DemandNavigation = () => {
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="me-auto">
             {/* Standalone Link */}
-            {/* <Nav.Link
+            <Nav.Link
               active={isActive("/DemandGenerate")}
               onClick={() => navigate("/DemandGenerate")}
               style={{
@@ -44,7 +44,7 @@ const DemandNavigation = () => {
               }}
             >
               डिमांड जनरेशन
-            </Nav.Link> */}
+            </Nav.Link>
            
             <NavDropdown
               title="एंट्री"
@@ -166,6 +166,128 @@ const DemandNavigation = () => {
 
             {/* Second Dropdown: सेवाएं (Services) */}
            
+             {/* First Dropdown: एंट्री */}
+            <NavDropdown
+              title="एंट्री"
+              id="entry-nav-dropdown"
+              style={{
+                fontWeight:
+                  isActive("/DemandGenerate/CenterwiseEntry") ||
+                  isActive("/DemandGenerate/KrishiwiseEntry")
+                    ? "bold"
+                    : "normal",
+              }}
+            >
+              <NavDropdown.Item
+                active={isActive("/DemandGenerate/CenterwiseEntry")}
+                onClick={() => navigate("/DemandGenerate/CenterwiseEntry")}
+                style={{
+                  fontWeight: isActive("/DemandGenerate/CenterwiseEntry")
+                    ? "bold"
+                    : "normal",
+                }}
+              >
+                सेंटरवाइज एंट्री
+              </NavDropdown.Item>
+              <NavDropdown.Item
+                active={isActive("/DemandGenerate/KrishiwiseEntry")}
+                onClick={() => navigate("/DemandGenerate/KrishiwiseEntry")}
+                style={{
+                  fontWeight: isActive("/DemandGenerate/KrishiwiseEntry")
+                    ? "bold"
+                    : "normal",
+                }}
+              >
+                कृषिवाइज एंट्री
+              </NavDropdown.Item>
+            </NavDropdown>
+
+            {/* Second Dropdown: सेवाएं (Services) */}
+            <NavDropdown
+              title="सेवाएं"
+              id="services-nav-dropdown"
+              style={{
+                fontWeight:
+                  isActive("/CenterUdyanBill") ||
+                  isActive("/GetViewLibrary") ||
+                  isActive("/MonthAttendance") ||
+                  isActive("/VetanMang")
+                    ? "bold"
+                    : "normal",
+              }}
+            >
+              
+            
+              <NavDropdown.Item
+                active={isActive("/GetViewLibrary")}
+                onClick={() => navigate("/GetViewLibrary")}
+                style={{
+                  fontWeight: isActive("/GetViewLibrary") ? "bold" : "normal",
+                }}
+              >
+                लाइब्रेरी
+              </NavDropdown.Item>
+            
+              <NavDropdown.Item
+                active={isActive("/VetanMang")}
+                onClick={() => navigate("/VetanMang")}
+                style={{
+                  fontWeight: isActive("/VetanMang") ? "bold" : "normal",
+                }}
+              >
+                वेतन मांग पत्र
+              </NavDropdown.Item>
+            </NavDropdown>
+
+            {/* New Dropdown: किसान आवेदन (KisanAvedan) */}
+            <NavDropdown
+              title="किसान आवेदन"
+              id="kisanavedan-nav-dropdown"
+              style={{
+                fontWeight:
+                  isActive("/KisanAvedan") ||
+                  isActive("/KisanAavedanPortal")
+                    ? "bold"
+                    : "normal",
+              }}
+            >
+              <NavDropdown.Item
+                active={isActive("/KisanAvedan")}
+                onClick={() => navigate("/KisanAvedan")}
+                style={{
+                  fontWeight: isActive("/KisanAvedan") ? "bold" : "normal",
+                }}
+              >
+                वर्मी (Vermi)
+              </NavDropdown.Item>
+              <NavDropdown.Item
+                active={isActive("/KisanAavedanPortal")}
+                onClick={() => navigate("/KisanAavedanPortal")}
+                style={{
+                  fontWeight: isActive("/KisanAavedanPortal") ? "bold" : "normal",
+                }}
+              >
+                फेंसिंग (Fencing)
+              </NavDropdown.Item>
+                <NavDropdown.Item
+                active={isActive("/DragfruitsAndKiwi")}
+                onClick={() => navigate("/DragfruitsAndKiwi")}
+                style={{
+                  fontWeight: isActive("/DragfruitsAndKiwi") ? "bold" : "normal",
+                }}
+              >
+              ड्रैगन फ्रूट (Dragonfruit)
+              </NavDropdown.Item>
+                <NavDropdown.Item
+                active={isActive("/KiwiFruits")}
+                onClick={() => navigate("/KiwiFruits")}
+                style={{
+                  fontWeight: isActive("/KiwiFruits") ? "bold" : "normal",
+                }}
+              >
+               कीवी (Kiwi)
+              </NavDropdown.Item>
+            </NavDropdown>
           </Nav>
 
           {/* Account Dropdown */}

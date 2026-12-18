@@ -1322,7 +1322,7 @@ const Registration = () => {
 
       const sampleData = [
         [
-          "किनगोड़िखाल",
+          "अखोरी",
           "4401 बिक्री हेतु",
           "मै0 किसान ट्रेडिंग कॉरपोरेशन",
           "सब्जी बीज",
@@ -2728,7 +2728,7 @@ const Registration = () => {
           </Col>
         </Row>
 
-        <Row className="left-top">
+        <Row className="">
           <Col lg={12} md={12} sm={10}>
             <Container fluid className="dashboard-body-main bg-home">
               <h1 className="page-title">{translations.pageTitle}</h1>

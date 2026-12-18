@@ -112,6 +112,7 @@ const TrainingRegistration = () => {
   const [records, setRecords] = useState([]);
   const [centers, setCenters] = useState([]);
   const [formData, setFormData] = useState(EMPTY_FORM);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [editingId, setEditingId] = useState(null);
   const [activeTab, setActiveTab] = useState("saved");
   const [loading, setLoading] = useState(true);
@@ -205,10 +206,12 @@ const TrainingRegistration = () => {
 
   const handleChange = ({ target: { name, value } }) => {
     setFormData((current) => ({ ...current, [name]: value }));
+    setFieldErrors((current) => ({ ...current, [name]: "" }));
   };
 
   const resetForm = () => {
     setFormData(EMPTY_FORM);
+    setFieldErrors({});
     setEditingId(null);
   };
 
@@ -219,6 +222,7 @@ const TrainingRegistration = () => {
   };
 
   const validateForm = () => {
+    const errors = {};
     const requiredFields = [
       ["subject", "विषय"],
       ["month", "माह"],
@@ -228,24 +232,37 @@ const TrainingRegistration = () => {
       ["farmer_name", "किसान का नाम"],
     ];
 
-    const missingField = requiredFields.find(
-      ([key]) => !String(formData[key]).trim(),
-    );
-    if (missingField) {
-      throw new Error(`${missingField[1]} आवश्यक है।`);
+    requiredFields.forEach(([key, label]) => {
+      if (!String(formData[key]).trim()) {
+        errors[key] = `${label} आवश्यक है।`;
+      }
+    });
+
+    if (!errors.month && !MONTHS.some(([month]) => month === formData.month)) {
+      errors.month = "मान्य माह चुनें।";
     }
 
-    if (!/^[6-9]\d{9}$/.test(formData.mobile_number.trim())) {
-      throw new Error("वैध 10 अंकों का मोबाइल नंबर दर्ज करें।");
+    if (!errors.centre_name && !centers.includes(formData.centre_name)) {
+      errors.centre_name = "मान्य केंद्र का नाम चुनें।";
     }
+
+    if (
+      !errors.mobile_number &&
+      !/^[6-9]\d{9}$/.test(formData.mobile_number.trim())
+    ) {
+      errors.mobile_number = "वैध 10 अंकों का मोबाइल नंबर दर्ज करें।";
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setMessage({ type: "", text: "" });
+    if (!validateForm()) return;
 
     try {
-      validateForm();
       setSubmitting(true);
 
       const payload = Object.fromEntries(
@@ -328,6 +345,7 @@ const TrainingRegistration = () => {
       address: record.address ?? "",
       farmer_name: record.farmer_name ?? "",
     });
+    setFieldErrors({});
     setMessage({ type: "", text: "" });
     setActiveTab("new");
   };
@@ -740,6 +758,7 @@ const TrainingRegistration = () => {
         <Alert
           variant={message.type}
           dismissible
+          style={{ whiteSpace: "pre-line" }}
           onClose={() => setMessage({ type: "", text: "" })}
         >
           {message.text}
@@ -868,27 +887,40 @@ const TrainingRegistration = () => {
               </h5>
             </Card.Header>
             <Card.Body>
-          <Form id="training-registration-form" onSubmit={handleSubmit}>
+          <Form
+            id="training-registration-form"
+            onSubmit={handleSubmit}
+            noValidate
+          >
             <Row className="g-3">
               <Col md={6}>
                 <Form.Group>
-                  <Form.Label>विषय *</Form.Label>
+                  <Form.Label>
+                    विषय <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     name="subject"
                     value={formData.subject}
                     onChange={handleChange}
                     placeholder="प्रशिक्षण का विषय"
+                    isInvalid={Boolean(fieldErrors.subject)}
                     required
                   />
+                  <Form.Control.Feedback type="invalid">
+                    {fieldErrors.subject}
+                  </Form.Control.Feedback>
                 </Form.Group>
               </Col>
               <Col md={6}>
                 <Form.Group>
-                  <Form.Label>माह *</Form.Label>
+                  <Form.Label>
+                    माह <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Select
                     name="month"
                     value={formData.month}
                     onChange={handleChange}
+                    isInvalid={Boolean(fieldErrors.month)}
                     required
                   >
                     <option value="">माह चुनें</option>
@@ -898,16 +930,22 @@ const TrainingRegistration = () => {
                       </option>
                     ))}
                   </Form.Select>
+                  <Form.Control.Feedback type="invalid">
+                    {fieldErrors.month}
+                  </Form.Control.Feedback>
                 </Form.Group>
               </Col>
               <Col md={6}>
                 <Form.Group>
-                  <Form.Label>केंद्र का नाम *</Form.Label>
+                  <Form.Label>
+                    केंद्र का नाम <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Select
                     name="centre_name"
                     value={formData.centre_name}
                     onChange={handleChange}
                     disabled={loadingCenters}
+                    isInvalid={Boolean(fieldErrors.centre_name)}
                     required
                   >
                     <option value="">-- केंद्र चुनें --</option>
@@ -922,11 +960,16 @@ const TrainingRegistration = () => {
                       केंद्र लोड हो रहे हैं...
                     </Form.Text>
                   )}
+                  <Form.Control.Feedback type="invalid">
+                    {fieldErrors.centre_name}
+                  </Form.Control.Feedback>
                 </Form.Group>
               </Col>
               <Col md={6}>
                 <Form.Group>
-                  <Form.Label>मोबाइल नंबर *</Form.Label>
+                  <Form.Label>
+                    मोबाइल नंबर <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     name="mobile_number"
                     value={formData.mobile_number}
@@ -935,25 +978,37 @@ const TrainingRegistration = () => {
                     maxLength={10}
                     pattern="[6-9][0-9]{9}"
                     placeholder="10 अंकों का मोबाइल नंबर"
+                    isInvalid={Boolean(fieldErrors.mobile_number)}
                     required
                   />
+                  <Form.Control.Feedback type="invalid">
+                    {fieldErrors.mobile_number}
+                  </Form.Control.Feedback>
                 </Form.Group>
               </Col>
               <Col md={6}>
                 <Form.Group>
-                  <Form.Label>किसान का नाम *</Form.Label>
+                  <Form.Label>
+                    किसान का नाम <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     name="farmer_name"
                     value={formData.farmer_name}
                     onChange={handleChange}
                     placeholder="किसान का नाम"
+                    isInvalid={Boolean(fieldErrors.farmer_name)}
                     required
                   />
+                  <Form.Control.Feedback type="invalid">
+                    {fieldErrors.farmer_name}
+                  </Form.Control.Feedback>
                 </Form.Group>
               </Col>
               <Col md={6}>
                 <Form.Group>
-                  <Form.Label>पता *</Form.Label>
+                  <Form.Label>
+                    पता <span className="text-danger">*</span>
+                  </Form.Label>
                   <Form.Control
                     as="textarea"
                     rows={2}
@@ -961,8 +1016,12 @@ const TrainingRegistration = () => {
                     value={formData.address}
                     onChange={handleChange}
                     placeholder="पूरा पता"
+                    isInvalid={Boolean(fieldErrors.address)}
                     required
                   />
+                  <Form.Control.Feedback type="invalid">
+                    {fieldErrors.address}
+                  </Form.Control.Feedback>
                 </Form.Group>
               </Col>
             </Row>

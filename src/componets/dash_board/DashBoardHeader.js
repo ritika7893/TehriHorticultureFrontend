@@ -50,13 +50,32 @@ function DashBoardHeader() {
            
            
 
-            {/* <Nav.Link as={NavLink} to="/MainDashboard">
+             <Nav.Link as={NavLink} to="/MainDashboard">
               डैशबोर्ड
-            </Nav.Link> */}
+            </Nav.Link> 
 
             <Nav.Link as={NavLink} to="/TrainingRegistration">
               प्रशिक्षण पंजीकरण
             </Nav.Link>
+  <Nav.Link as={NavLink} to="/MonthReport">
+              MPR रिपोर्ट
+            </Nav.Link>
+ <Nav.Link as={NavLink} to="/Dashboard">
+              MIS रिपोर्ट
+            </Nav.Link>
+            <Nav.Link as={NavLink} to="/AdminVetanMang">
+              वेतन मांग
+            </Nav.Link>
+
+            <Nav.Link as={NavLink} to="/AdminMonthAttendance">
+              मासिक उपस्थिति
+            </Nav.Link>
+            <Nav.Link as={NavLink} to="/AdminKishanAavedan">
+            किसान आवेदन
+            </Nav.Link>
+
+
+           
 
             <NavDropdown
               title=" रिपोर्ट"
@@ -75,8 +94,24 @@ function DashBoardHeader() {
                 फूल रिपोर्ट
               </NavDropdown.Item>
             </NavDropdown>
-
+  <NavDropdown 
+              title="क्षेत्र एवं उत्पादन आँकड़े" 
+              id="basic-nav-dropdown" 
+              active={dataEntryRoutes.includes(location.pathname)}
+            >
+              <NavDropdown.Item as={Link} to="/Registration">केंद्रवार एंट्री</NavDropdown.Item>
+              <NavDropdown.Item as={Link} to="/KrishiRegistration">कृषक डेटा एंट्री</NavDropdown.Item>
+              <NavDropdown.Item as={Link} to="/NurseryFinancialEntry">नर्सरी वित्तीय प्रविष्टि</NavDropdown.Item>
+              <NavDropdown.Item as={Link} to="/NurseryPhysicalEntry">नर्सरी भौतिक प्रविष्टि</NavDropdown.Item>
             
+            </NavDropdown>
+              <NavDropdown 
+              title="डिमांड" 
+              id="demand-nav-dropdown" 
+              active={location.pathname === "/DemandView"}
+            >
+              <NavDropdown.Item as={Link} to="/DemandView">डिमांड देखें</NavDropdown.Item>
+            </NavDropdown>
           </Nav>
 
           <Nav className="ms-auto">
