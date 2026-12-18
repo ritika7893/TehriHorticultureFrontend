@@ -4292,7 +4292,7 @@ const Dashboard = () => {
 
     const opt = {
       margin: [12, 10, 12, 10],
-      filename: `Champawat_रिपोर्ट_${currentDate.replace(/\//g, '-')}.pdf`,
+      filename: `Tehri_रिपोर्ट_${currentDate.replace(/\//g, '-')}.pdf`,
       image: { type: 'jpeg', quality: 0.98 },
       html2canvas: { 
         scale: 2, 
