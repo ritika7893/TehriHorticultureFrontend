@@ -168,7 +168,7 @@ const DemandNavigation = () => {
            
              {/* First Dropdown: एंट्री */}
             <NavDropdown
-              title="एंट्री"
+              title="क्षेत्र एवं उत्पादन आँकड़े"
               id="entry-nav-dropdown"
               style={{
                 fontWeight:
@@ -187,7 +187,7 @@ const DemandNavigation = () => {
                     : "normal",
                 }}
               >
-                सेंटरवाइज एंट्री
+                केंद्रवार एंट्री
               </NavDropdown.Item>
               <NavDropdown.Item
                 active={isActive("/DemandGenerate/KrishiwiseEntry")}
@@ -198,7 +198,7 @@ const DemandNavigation = () => {
                     : "normal",
                 }}
               >
-                कृषिवाइज एंट्री
+                कृषक एंट्री
               </NavDropdown.Item>
             </NavDropdown>
 
