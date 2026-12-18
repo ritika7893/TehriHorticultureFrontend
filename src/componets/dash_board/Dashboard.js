@@ -1883,8 +1883,10 @@ const DynamicReportTabs = ({ sourceData }) => {
     columns,
     setColumns,
     enableHierarchyFilters = false,
-    hideSchemeColumn = false
+    hideSchemeColumn = false,
+    exportTitle = 'विवरण'
   }) => {
+    const matrixTableRef = useRef(null);
     const [selectedMad, setSelectedMad] = useState([]);
     const [selectedUpmad, setSelectedUpmad] = useState([]);
     const [groupBy, setGroupBy] = useState('mad');
@@ -2128,6 +2130,16 @@ const DynamicReportTabs = ({ sourceData }) => {
       setSelectedUpmad(values.map(option => option.value));
     };
 
+    const exportMatrixToExcel = () => {
+      const table = matrixTableRef.current;
+      if (!table) return;
+      const worksheet = XLSX.utils.table_to_sheet(table, { raw: true });
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'विवरण');
+      const safeName = String(exportTitle).replace(/[\\/:*?"<>|]/g, '_');
+      XLSX.writeFile(workbook, `${safeName}.xlsx`);
+    };
+
     return (
       <>
         {enableHierarchyFilters && (
@@ -2213,11 +2225,17 @@ const DynamicReportTabs = ({ sourceData }) => {
           label="प्रगति मैट्रिक्स — इस तालिका के स्तंभ चुनें"
         />
 
+        <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '8px 0' }}>
+          <Button type="button" variant="success" size="sm" onClick={exportMatrixToExcel}>
+            <FaFileExcel className="me-1" /> Excel डाउनलोड करें
+          </Button>
+        </div>
+
         {!visibleGeo.length || !visibleItems.length ? (
           <div className="dynamic-report-empty-box">कोई डेटा नहीं — चुने फ़िल्टर पर कुछ नहीं मिला</div>
         ) : (
           <div className="dynamic-report-table-scroll matrix-scroll">
-            <table className="dynamic-report-table matrix-table">
+            <table ref={matrixTableRef} className="dynamic-report-table matrix-table">
               <thead>
                 <tr>
                   {show('sno') && <th rowSpan="2">क्रम संख्या</th>}
@@ -2238,7 +2256,7 @@ const DynamicReportTabs = ({ sourceData }) => {
                   {visibleGeo.map((geo, index) =>
                     show(`geo_${index}`) && <th colSpan={colspan} key={geo}>{geo}</th>
                   )}
-                  {show('total') && <th colSpan={colspan}>{saleMode ? 'कुल' : 'कुल योग'}</th>}
+                  {show('total') && <th colSpan={colspan} style={{ fontWeight: 700 }}>{saleMode ? 'कुल' : 'कुल योग'}</th>}
                 </tr>
                 <tr>
                   {visibleGeo.flatMap((geo, index) =>
@@ -2298,7 +2316,7 @@ const DynamicReportTabs = ({ sourceData }) => {
                   {(() => {
                     const metaKeys = ['sno', 'mad', 'submad', 'scheme', 'ikai'];
                     const visibleMetaCount = metaKeys.filter(key => show(key)).length;
-                    const labelCell = visibleMetaCount > 0 ? <td colSpan={visibleMetaCount}>योग</td> : null;
+                    const labelCell = visibleMetaCount > 0 ? <td colSpan={visibleMetaCount} style={{ fontWeight: 700 }}>योग</td> : null;
                     return (
                       <>
                         {labelCell}
@@ -2458,6 +2476,7 @@ const DynamicReportTabs = ({ sourceData }) => {
               saleMode={false}
               columns={progressColumns}
               setColumns={setProgressColumns}
+              exportTitle="योजना_प्रगति_मैट्रिक्स"
             />
 
             {/* ================================================================
@@ -2502,6 +2521,7 @@ const DynamicReportTabs = ({ sourceData }) => {
                 saleMode={false}
                 columns={progressBlockColumns}
                 setColumns={setProgressBlockColumns}
+                exportTitle="ब्लॉक_वार_योजना_प्रगति"
               />
             </div>
 
@@ -2547,6 +2567,7 @@ const DynamicReportTabs = ({ sourceData }) => {
                 saleMode={false}
                 columns={progressVidhanColumns}
                 setColumns={setProgressVidhanColumns}
+                exportTitle="विधानसभा_वार_योजना_प्रगति"
               />
             </div>
           </div>
@@ -2590,6 +2611,7 @@ const DynamicReportTabs = ({ sourceData }) => {
               columns={saleColumns}
               setColumns={setSaleColumns}
               hideSchemeColumn={true}
+              exportTitle="4401_बिक्री_प्रगति_मैट्रिक्स"
             />
 
             {/* दूसरा 4401 table:
@@ -2642,6 +2664,7 @@ const DynamicReportTabs = ({ sourceData }) => {
                 columns={saleSecondColumns}
                 setColumns={setSaleSecondColumns}
                 hideSchemeColumn={true}
+                exportTitle="4401_मद_उपमद_प्रगति_मैट्रिक्स"
               />
             </div>
           </div>
