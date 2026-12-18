@@ -3350,7 +3350,7 @@ const KrishiRegistration = () => {
           </Col>
         </Row>
 
-        <Row className="left-top">
+        <Row className="">
           {/* <Col lg={2} md={2} sm={12}>
             <LeftNav />
           </Col> */}
