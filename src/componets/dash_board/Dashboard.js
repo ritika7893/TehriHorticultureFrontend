@@ -971,6 +971,47 @@ const SummaryMadUpMadTable = ({ data }) => {
     0
   );
 
+  const exportMadUpMadSummary = () => {
+    const headers = ['क्रम संख्या', rowLabel];
+    if (summaryWiseShowIkai) headers.push('इकाई');
+    selectedPlans.forEach(plan => {
+      if (summaryWiseShowMatra) headers.push(`${plan} — भौतिक पूर्ति`);
+      if (summaryWiseShowAnudan) headers.push(`${plan} — अनुदान राशि (रु.)`);
+    });
+    headers.push('कुल भौतिक पूर्ति', 'कुल वित्तीय (रु.)');
+
+    const rows = groupedRows.map(([name, group], index) => {
+      const row = [index + 1, name];
+      if (summaryWiseShowIkai) row.push([...group.units].join(', ') || '-');
+      selectedPlans.forEach(plan => {
+        if (summaryWiseShowMatra) row.push(group.physical[plan] || 0);
+        if (summaryWiseShowAnudan) row.push(group.financial[plan] || 0);
+      });
+      row.push(
+        selectedPlans.reduce((sum, plan) => sum + (group.physical[plan] || 0), 0),
+        selectedPlans.reduce((sum, plan) => sum + (group.financial[plan] || 0), 0)
+      );
+      return row;
+    });
+
+    const totalRow = ['योग', ''];
+    if (summaryWiseShowIkai) totalRow.push('');
+    selectedPlans.forEach(plan => {
+      if (summaryWiseShowMatra) totalRow.push(groupedRows.reduce((sum, [, group]) => sum + (group.physical[plan] || 0), 0));
+      if (summaryWiseShowAnudan) totalRow.push(groupedRows.reduce((sum, [, group]) => sum + (group.financial[plan] || 0), 0));
+    });
+    totalRow.push(
+      groupedRows.reduce((sum, [, group]) => sum + selectedPlans.reduce((inner, plan) => inner + (group.physical[plan] || 0), 0), 0),
+      groupedRows.reduce((sum, [, group]) => sum + selectedPlans.reduce((inner, plan) => inner + (group.financial[plan] || 0), 0), 0)
+    );
+
+    const sheet = XLSX.utils.aoa_to_sheet([headers, ...rows, totalRow]);
+    sheet['!cols'] = headers.map(header => ({ wch: Math.min(36, Math.max(16, String(header).length + 2)) }));
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sheet, 'मद उप-मद योजना वार');
+    XLSX.writeFile(workbook, 'मद_उप-मद_योजना-वार_विवरण.xlsx');
+  };
+
   return (
     <div className="summary-mad-upmad-report-wrapper">
       <div
@@ -1135,6 +1176,12 @@ const SummaryMadUpMadTable = ({ data }) => {
         setVisibleColumns={setSummaryWiseVisibleColumns}
         label="इस तालिका के स्तंभ चुनें"
       />
+
+      <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '8px 0' }}>
+        <Button type="button" variant="success" size="sm" onClick={exportMadUpMadSummary}>
+          <FaFileExcel className="me-1" /> Excel डाउनलोड करें
+        </Button>
+      </div>
 
       <div
         className="dynamic-report-table-scroll matrix-scroll"
@@ -2336,6 +2383,37 @@ const DynamicReportTabs = ({ sourceData }) => {
             <SummaryFilteredTable data={summaryRows} />
 
             <h6 className="dynamic-report-subtitle">1) अनुदान वहन योजना के अनुसार सारांश</h6>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', margin: '8px 0' }}>
+              <Button
+                type="button"
+                variant="success"
+                size="sm"
+                onClick={() => {
+                  const grouped = new Map();
+                  summaryRows.forEach(row => {
+                    const name = row.vahan || 'अन्य';
+                    if (!grouped.has(name)) grouped.set(name, { matra: 0, anudan: 0 });
+                    grouped.get(name).matra += Number(row.matra) || 0;
+                    grouped.get(name).anudan += Number(row.anudan) || 0;
+                  });
+                  const rows = [...grouped.entries()]
+                    .filter(([, values]) => values.matra > 0 && values.anudan > 0)
+                    .sort((a, b) => b[1].anudan - a[1].anudan);
+                  const data = [
+                    ['क्रम संख्या', 'योजना का नाम (अनुदान वहन योजना)', 'भौतिक पूर्ति', 'अनुदान राशि (रु.)'],
+                    ...rows.map(([name, values], index) => [index + 1, name, values.matra, values.anudan]),
+                    ['योग', '', rows.reduce((sum, [, values]) => sum + values.matra, 0), rows.reduce((sum, [, values]) => sum + values.anudan, 0)],
+                  ];
+                  const sheet = XLSX.utils.aoa_to_sheet(data);
+                  sheet['!cols'] = [{ wch: 14 }, { wch: 44 }, { wch: 20 }, { wch: 24 }];
+                  const workbook = XLSX.utils.book_new();
+                  XLSX.utils.book_append_sheet(workbook, sheet, 'योजना वार सारांश');
+                  XLSX.writeFile(workbook, 'अनुदान_वहन_योजना_वार_सारांश.xlsx');
+                }}
+              >
+                <FaFileExcel className="me-1" /> Excel डाउनलोड करें
+              </Button>
+            </div>
             <SummaryPlanTable />
 
             <h6 className="dynamic-report-subtitle">
