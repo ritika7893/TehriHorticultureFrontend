@@ -757,7 +757,7 @@ const DemandView = () => {
     <>
       <DashBoardHeader />
       <Container fluid className="py-4 bg-home">
-        <Row className="mb-4">
+        <Row className="mb-4 table-m-top">
           <Col>
             <div className="d-flex justify-content-between align-items-center">
               <h2>डिमांड प्रबंधन</h2>
