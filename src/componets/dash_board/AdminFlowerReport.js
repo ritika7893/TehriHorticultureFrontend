@@ -187,6 +187,12 @@ const AdminFlowerReport = () => {
   const uploadProgressPercent = uploadProgress.totalRows
     ? Math.round((uploadProgress.completedRows / uploadProgress.totalRows) * 100)
     : 0;
+  const isTemplateDownloadEnabled = Boolean(
+    selectedCenter &&
+    entryFinancialYear &&
+    entryMonth &&
+    String(prabhariName || "").trim(),
+  );
 
   const loadRecords = useCallback(async () => {
     const response = await fetch(REPORT_URL);
@@ -351,6 +357,8 @@ const AdminFlowerReport = () => {
   };
 
   const downloadTemplate = async () => {
+    if (!isTemplateDownloadEnabled) return;
+
     try {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet("पुष्प टेम्पलेट", {
@@ -997,7 +1005,7 @@ const AdminFlowerReport = () => {
                 <Button
                   variant="outline-secondary"
                   onClick={downloadTemplate}
-                  disabled={uploading || !selectedCenter}
+                  disabled={uploading || !isTemplateDownloadEnabled}
                   className="w-100"
                 >
                   <FaDownload /> टेम्पलेट डाउनलोड

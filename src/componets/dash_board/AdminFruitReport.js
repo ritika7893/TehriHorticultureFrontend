@@ -211,6 +211,12 @@ const AdminFruitReport = () => {
         (uploadProgress.completedRows / uploadProgress.totalRows) * 100,
       )
     : 0;
+  const isTemplateDownloadEnabled = Boolean(
+    selectedCenter &&
+    entryFinancialYear &&
+    entryMonth &&
+    String(prabhariName || "").trim(),
+  );
 
   const loadCenters = useCallback(async () => {
     setLoadingCenters(true);
@@ -579,6 +585,8 @@ const AdminFruitReport = () => {
   };
 
   const downloadTemplate = () => {
+    if (!isTemplateDownloadEnabled) return;
+
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet("Template", {
       views: [{ state: "frozen", ySplit: 4 }],
@@ -1939,7 +1947,7 @@ const AdminFruitReport = () => {
               <Button
                 variant="outline-secondary"
                 onClick={downloadTemplate}
-                disabled={uploading || !selectedCenter}
+                disabled={uploading || !isTemplateDownloadEnabled}
                 className="w-100"
               >
                 <FaDownload /> टेम्पलेट डाउनलोड
