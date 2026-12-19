@@ -522,8 +522,9 @@
 .gvl-form-group small {
   display: block;
   margin-top: 6px;
-  color: #667085;
+  color: #000;
   font-size: 11px;
+  font-weight: 600;
 }
 .gvl-file-input-wrapper {
   min-height: 48px;
@@ -1300,4 +1301,152 @@
   .gvl-request-status {
     font-size: 9px;
   }
+}
+
+
+/* Multiple image upload */
+.gvl-upload-help {
+  margin: -2px 0 10px;
+  color: #667085;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.gvl-multi-upload-box {
+  position: relative;
+  min-height: 86px;
+  justify-content: center;
+  flex-direction: column;
+  border: 1.5px dashed #8baee8;
+  background: #f7faff;
+  color: #245ca8;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color .2s ease, background .2s ease;
+}
+.gvl-multi-upload-box:hover {
+  border-color: #155eef;
+  background: #eef5ff;
+}
+.gvl-multi-upload-box input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.gvl-existing-files,
+.gvl-selected-files-panel {
+  margin-top: 13px;
+  padding: 12px;
+  border: 1px solid #e4e7ec;
+  border-radius: 9px;
+  background: #fbfcfe;
+}
+.gvl-existing-files > strong,
+.gvl-selected-files-heading strong {
+  display: block;
+  color: #344054;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.gvl-existing-file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gvl-existing-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid #dbe7fb;
+  border-radius: 7px;
+  color: #155eef;
+  background: #fff;
+  text-decoration: none;
+  font-size: 12px;
+}
+.gvl-selected-files-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.gvl-selected-files-heading strong {
+  margin: 0;
+}
+.gvl-selected-files-heading span {
+  color: #155eef;
+  font-size: 11px;
+  font-weight: 700;
+}
+.gvl-selected-files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gvl-selected-files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid #eef0f3;
+  border-radius: 7px;
+  background: #fff;
+}
+.gvl-selected-file-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #475467;
+  font-size: 12px;
+}
+.gvl-selected-file-name svg {
+  flex: 0 0 auto;
+  color: #155eef;
+}
+.gvl-selected-file-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gvl-remove-selected-file {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #fee4e2;
+  border-radius: 6px;
+  color: #b42318;
+  background: #fff;
+  cursor: pointer;
+}
+.gvl-remove-selected-file:hover {
+  background: #fff1f0;
+}
+.gvl-remove-selected-file:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.gvl-upload-tip {
+  display: block;
+  margin-top: 8px;
+  padding: 8px 11px;
+  background: #eef4ff;
+  border-left: 3px solid #155eef;
+  border-radius: 6px;
+  color: #172033;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
 }

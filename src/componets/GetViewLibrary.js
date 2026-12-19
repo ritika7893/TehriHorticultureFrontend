@@ -25,8 +25,6 @@ import "./GetViewLibrary.css";
 const LIBRARY_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/library";
 const LIBRARY_CATEGORIES_API_URL = `${LIBRARY_API_URL}/categories`;
-const CENTER_LINKS_API_URL =
-  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/center-links";
 const DETAILS_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/center-link-details-bycenter";
 const MEDIA_BASE_URL =
@@ -39,34 +37,16 @@ const getHeaders = () => {
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
-/*
- * AuthContext stores the logged-in center like:
- *
- * {
- *   user_id: "CENT-001",
- *   role: "center",
- *   username: "टिहरी",
- *   loginType: "demand"
- * }
- *
- * Therefore, for the Center page the center name is taken
- * directly from user.username.
- */
 const getCenterNameFromUser = (user) => {
   if (!user) return "";
 
-  // Your AuthContext stores the center login as:
-  // { user_id: "CENT-001", role: "center", username: "टिहरी", loginType: "demand" }
-  // Therefore username is the exact center name used by the API.
   if (user.username !== null && user.username !== undefined) {
     const username = String(user.username).trim();
-
     if (username !== "") {
       return username;
     }
   }
 
-  // Fallbacks in case another center login response is used later.
   const values = [
     user.center_name,
     user.centerName,
@@ -204,15 +184,10 @@ const GetViewLibrary = () => {
   const [form, setForm] = useState({
     center_link: "",
     center_name: "",
-    img: null,
     remark: "",
+    multi_file: [],
   });
 
-  // =====================================================
-  // FETCH LIBRARY CATEGORIES
-  // Same category-first structure as the Admin Library.
-  // Only active categories are shown to the Center.
-  // =====================================================
   const fetchCategories = async () => {
     setCategoriesLoading(true);
     setDocumentsError("");
@@ -238,12 +213,6 @@ const GetViewLibrary = () => {
     }
   };
 
-  // =====================================================
-  // FETCH DOCUMENTS FOR ONE SELECTED CATEGORY
-  // This follows the same category-wise API logic as LibrarySystem:
-  // normal + active + inactive requests, merge by ID, then verify
-  // the document belongs to the selected category.
-  // =====================================================
   const fetchDocuments = async (categoryId) => {
     const id = getCategoryId(categoryId);
 
@@ -296,7 +265,6 @@ const GetViewLibrary = () => {
       const categoryDocuments = Array.from(documentMap.values()).filter(
         (doc) => {
           const docCategoryId = getDocumentCategoryId(doc);
-
           return docCategoryId === null || String(docCategoryId) === String(id);
         },
       );
@@ -334,27 +302,6 @@ const GetViewLibrary = () => {
     setDocumentsError("");
   };
 
-  /*
-   * Fetch ADMIN REQUESTS separately from CENTER RESPONSES.
-   *
-   * IMPORTANT:
-   * The center-links API returns:
-   * {
-   *   success: true,
-   *   data: [
-   *     {
-   *       id: 2,
-   *       center_names: ["टिहरी", ...],
-   *       link: "...",
-   *       description: "..."
-   *     }
-   *   ]
-   * }
-   *
-   * If the details API fails, we MUST NOT clear centerLinks.
-   * Otherwise an error in the second API makes the Admin Request
-   * list disappear even though the first API succeeded.
-   */
   const fetchRequests = async () => {
     if (!centerName) {
       setCenterLinks([]);
@@ -368,31 +315,6 @@ const GetViewLibrary = () => {
     setRequestsLoading(true);
     setRequestsError("");
 
-    // 1. GET requests sent by Admin to this logged-in center.
-    try {
-      const requestResponse = await axios.get(
-        `${CENTER_LINKS_API_URL}/?center_name=${encodeURIComponent(centerName)}`,
-        {
-          headers: getHeaders(),
-        },
-      );
-
-      console.log("CENTER-LINKS API:", requestResponse.data);
-
-      const requestList = Array.isArray(requestResponse?.data?.data)
-        ? requestResponse.data.data
-        : [];
-
-      setCenterLinks(requestList);
-    } catch (error) {
-      console.error("Center-links API error:", error);
-      setCenterLinks([]);
-      setRequestsError(getError(error, "Failed to fetch admin requests."));
-    }
-
-    // 2. GET responses already submitted by this center.
-    // This is intentionally separate so a details API error
-    // cannot remove the Admin requests fetched above.
     try {
       const detailResponse = await axios.get(
         `${DETAILS_API_URL}/?center_name=${encodeURIComponent(centerName)}`,
@@ -403,21 +325,21 @@ const GetViewLibrary = () => {
 
       console.log("CENTER-LINK-DETAILS API:", detailResponse.data);
 
+      const requestList = Array.isArray(detailResponse?.data?.center_link)
+        ? detailResponse.data.center_link
+        : [];
       const detailList = Array.isArray(detailResponse?.data?.details)
         ? detailResponse.data.details
         : [];
 
+      setCenterLinks(requestList);
       setDetails(detailList);
     } catch (error) {
       console.error("Center-link-details API error:", error);
+      setCenterLinks([]);
       setDetails([]);
-
-      // Only show this error if the Admin request API did not
-      // already produce an error.
       setRequestsError(
-        (currentError) =>
-          currentError ||
-          getError(error, "Unable to fetch submitted center responses."),
+        getError(error, "Unable to fetch center requests and responses."),
       );
     } finally {
       setRequestsLoading(false);
@@ -427,6 +349,7 @@ const GetViewLibrary = () => {
   useEffect(() => {
     fetchCategories();
   }, []);
+
   useEffect(() => {
     if (activeTab === "requests") fetchRequests();
   }, [activeTab, centerName]);
@@ -440,8 +363,8 @@ const GetViewLibrary = () => {
     setForm({
       center_link: String(request.id),
       center_name: centerName,
-      img: null,
       remark: "",
+      multi_file: [],
     });
     setShowModal(true);
   };
@@ -456,8 +379,8 @@ const GetViewLibrary = () => {
     setForm({
       center_link: linkId ? String(linkId) : "",
       center_name: centerName,
-      img: null,
-      remark: detail.remark || "",
+      remark: detail?.remark || "",
+      multi_file: [],
     });
     setShowModal(true);
   };
@@ -469,16 +392,50 @@ const GetViewLibrary = () => {
     setForm({
       center_link: "",
       center_name: centerName || "",
-      img: null,
       remark: "",
+      multi_file: [],
     });
   };
 
+  // Add newly selected files to the current selection instead of replacing it.
+  // This lets the user choose images in several rounds (e.g. 4 now + 6 later).
   const changeForm = (e) => {
     const { name, value, files } = e.target;
+
+    if (name === "multi_file") {
+      const incomingFiles = Array.from(files || []);
+      const imageFiles = incomingFiles.filter((file) =>
+        file.type.startsWith("image/"),
+      );
+      if (imageFiles.length !== incomingFiles.length) {
+        alert("Please select image files only.");
+      }
+      setForm((prev) => {
+        const existingKeys = new Set(
+          prev.multi_file.map(
+            (file) => `${file.name}-${file.size}-${file.lastModified}`,
+          ),
+        );
+        const additions = imageFiles.filter(
+          (file) =>
+            !existingKeys.has(
+              `${file.name}-${file.size}-${file.lastModified}`,
+            ),
+        );
+        return { ...prev, multi_file: [...prev.multi_file, ...additions] };
+      });
+      // Allow selecting the same file again after removing it.
+      e.target.value = "";
+      return;
+    }
+
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const removeSelectedFile = (fileIndex) => {
     setForm((prev) => ({
       ...prev,
-      [name]: name === "img" ? files?.[0] || null : value,
+      multi_file: prev.multi_file.filter((_, index) => index !== fileIndex),
     }));
   };
 
@@ -493,8 +450,8 @@ const GetViewLibrary = () => {
       alert("Admin request ID is required.");
       return;
     }
-    if (!form.remark.trim()) {
-      alert("Remark is required.");
+    if (!editingDetail?.id && form.multi_file.length === 0) {
+      alert("Please select at least one image.");
       return;
     }
 
@@ -503,8 +460,8 @@ const GetViewLibrary = () => {
       const data = new FormData();
       data.append("center_link", String(form.center_link));
       data.append("center_name", centerName);
-      data.append("remark", form.remark.trim());
-      if (form.img) data.append("img", form.img);
+      data.append("remark", form.remark || "");
+      form.multi_file.forEach((file) => data.append("multi_file", file));
 
       const response = editingDetail?.id
         ? await axios.put(`${DETAILS_API_URL}/${editingDetail.id}/`, data, {
@@ -656,7 +613,6 @@ const GetViewLibrary = () => {
 
           {documentsError && <div className="gvl-error">{documentsError}</div>}
 
-          {/* CATEGORY LEVEL */}
           {!selectedCategory && (
             <>
               {categoriesLoading ? (
@@ -703,7 +659,6 @@ const GetViewLibrary = () => {
             </>
           )}
 
-          {/* DOCUMENT LEVEL */}
           {selectedCategory && (
             <>
               <div className="gvl-category-toolbar">
@@ -904,13 +859,19 @@ const GetViewLibrary = () => {
                                     <th>S.No.</th>
                                     <th>Center Name</th>
                                     <th>Remark</th>
-                                    <th>Image</th>
+                                    <th>Files</th>
                                     <th>Action</th>
                                   </tr>
                                 </thead>
                                 <tbody>
                                   {submitted.map((detail, i) => {
-                                    const img = getFileUrl(detail?.img);
+                                    const files = Array.isArray(
+                                      detail?.multi_file,
+                                    )
+                                      ? detail.multi_file
+                                      : detail?.multi_file
+                                        ? [detail.multi_file]
+                                        : [];
                                     return (
                                       <tr key={detail.id || i}>
                                         <td>{i + 1}</td>
@@ -919,20 +880,32 @@ const GetViewLibrary = () => {
                                             {detail?.center_name || centerName}
                                           </strong>
                                         </td>
-                                        <td>{detail?.remark || "-"}</td>
                                         <td>
-                                          {img ? (
-                                            <a
-                                              href={img}
-                                              target="_blank"
-                                              rel="noopener noreferrer"
-                                              className="gvl-image-link"
-                                            >
-                                              <FaFileImage /> View Image
-                                            </a>
+                                          {detail?.remark ? (
+                                            detail.remark
+                                          ) : (
+                                            <span className="gvl-muted">-</span>
+                                          )}
+                                        </td>
+                                        <td>
+                                          {files.length ? (
+                                            <div>
+                                              {files.map((file, fileIndex) => (
+                                                <a
+                                                  key={`${file}-${fileIndex}`}
+                                                  href={getFileUrl(file)}
+                                                  target="_blank"
+                                                  rel="noopener noreferrer"
+                                                  className="gvl-image-link"
+                                                >
+                                                  <FaFileImage /> File{" "}
+                                                  {fileIndex + 1}
+                                                </a>
+                                              ))}
+                                            </div>
                                           ) : (
                                             <span className="gvl-muted">
-                                              No image
+                                              No files
                                             </span>
                                           )}
                                         </td>
@@ -974,74 +947,122 @@ const GetViewLibrary = () => {
         ))}
 
       {showModal && (
-        <div className="gvl-modal-overlay">
-          <div className="gvl-modal">
+        <div
+          className="gvl-modal-overlay"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
+        >
+          <div
+            className="gvl-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              editingDetail ? "Edit Requirement" : "Submit Requirement"
+            }
+          >
             <div className="gvl-modal-header">
               <div>
                 <h2>
-                  {editingDetail ? "Edit Requirement" : "Submit Requirement"}
+                  {editingDetail
+                    ? "Edit Center Requirement"
+                    : "Submit Center Requirement"}
                 </h2>
-                <p>Respond to the requirement sent by Admin.</p>
+                <p>
+                  {editingDetail
+                    ? "Update remark or select additional images to upload."
+                    : "Select multiple images and add an optional remark."}
+                </p>
               </div>
               <button
+                type="button"
                 className="gvl-modal-close"
                 onClick={closeModal}
                 disabled={saving}
+                aria-label="Close modal"
               >
                 <FaTimes />
               </button>
             </div>
 
-            <form className="gvl-form" onSubmit={saveRequirement}>
+            <form onSubmit={saveRequirement} className="gvl-form">
               <div className="gvl-form-group">
-                <label>
-                  Admin Request ID <span>*</span>
-                </label>
-                <input type="text" value={form.center_link} disabled readOnly />
-                <small>This is the ID of the request sent by Admin.</small>
+                <label>Center Name</label>
+                <input
+                  type="text"
+                  name="center_name"
+                  value={form.center_name || centerName}
+                  disabled
+                />
+              </div>
+
+              <div className="gvl-form-group">
+                <label>Remark</label>
+                <textarea
+                  name="remark"
+                  value={form.remark}
+                  onChange={changeForm}
+                  placeholder="Enter remark (optional)..."
+                  disabled={saving}
+                />
               </div>
 
               <div className="gvl-form-group">
                 <label>
-                  Center Name <span>*</span>
+                  Upload Images (<code>multi_file</code>){" "}
+                  {!editingDetail && <span>*</span>}
                 </label>
-                <input type="text" value={centerName} disabled readOnly />
-                <small>
-                  Center name is automatically taken from AuthContext and cannot
-                  be changed.
-                </small>
-              </div>
 
-              <div className="gvl-form-group">
-                <label>Image</label>
                 <div className="gvl-file-input-wrapper">
                   <FaUpload />
                   <input
                     type="file"
-                    name="img"
+                    name="multi_file"
                     accept="image/*"
+                    multiple
                     onChange={changeForm}
+                    disabled={saving}
                   />
                 </div>
-                {form.img && (
+
+                <small>
+                  You can select multiple images at once or add more images in
+                  rounds.
+                </small>
+
+                {form.multi_file.length > 0 && (
                   <div className="gvl-selected-file">
-                    Selected: <strong>{form.img.name}</strong>
+                    <strong>
+                      {form.multi_file.length} image(s) selected:
+                    </strong>
+                    <ul style={{ margin: "6px 0 0", paddingLeft: "18px" }}>
+                      {form.multi_file.map((file, idx) => (
+                        <li
+                          key={`${file.name}-${file.size}-${idx}`}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: "8px",
+                            marginBottom: "4px",
+                          }}
+                        >
+                          <span>{file.name}</span>
+                          <button
+                            type="button"
+                            className="gvl-action-btn delete"
+                            onClick={() => removeSelectedFile(idx)}
+                            disabled={saving}
+                            title="Remove image"
+                            style={{ width: "24px", height: "24px" }}
+                          >
+                            <FaTimes />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
-              </div>
-
-              <div className="gvl-form-group">
-                <label>
-                  Remark <span>*</span>
-                </label>
-                <textarea
-                  name="remark"
-                  rows="5"
-                  value={form.remark}
-                  onChange={changeForm}
-                  placeholder="Enter your requirement / response..."
-                  disabled={saving}
-                />
               </div>
 
               <div className="gvl-modal-footer">
@@ -1058,17 +1079,11 @@ const GetViewLibrary = () => {
                   className="gvl-submit-btn"
                   disabled={saving}
                 >
-                  {saving ? (
-                    "Saving..."
-                  ) : editingDetail ? (
-                    <>
-                      <FaEdit /> Update Requirement
-                    </>
-                  ) : (
-                    <>
-                      <FaPlus /> Submit Requirement
-                    </>
-                  )}
+                  {saving
+                    ? "Saving..."
+                    : editingDetail
+                      ? "Update Requirement"
+                      : "Submit Requirement"}
                 </button>
               </div>
             </form>
