@@ -13,12 +13,8 @@ import {
   InputGroup,
   Dropdown,
 } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
-import { useCenter } from "../all_login/CenterContext";
-import { useAuth } from "../../context/AuthContext";
 import DashBoardHeader from "./DashBoardHeader";
 import {
-  RiAddLine,
   RiEditLine,
   RiDeleteBinLine,
   RiSaveLine,
@@ -33,10 +29,6 @@ import * as XLSX from "xlsx";
 import html2pdf from "html2pdf.js";
 
 const DemandView = () => {
-  const navigate = useNavigate();
-  const { centerData, clearCenter } = useCenter();
-  const { logout } = useAuth();
-
   // State for data
   const [centerDemands, setCenterDemands] = useState([]);
   const [centerLoading, setCenterLoading] = useState(false);
@@ -48,7 +40,6 @@ const DemandView = () => {
   const [success, setSuccess] = useState("");
 
   // State for modals
-  const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
@@ -179,62 +170,6 @@ const DemandView = () => {
       setError("डेटा लाने में त्रुटि। कृपया बाद में पुन: प्रयास करें।");
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  // POST: Create new demand
-  const handleAddDemand = async () => {
-    setIsSubmitting(true);
-    setError("");
-    setSuccess("");
-    try {
-      if (
-        !formData.sub_investment_name ||
-        !formData.allocated_quantity ||
-        !formData.rate
-      ) {
-        setError("सभी फ़ील्ड भरना अनिवार्य है");
-        setIsSubmitting(false);
-        return;
-      }
-      const payload = {
-        sub_investment_name: formData.sub_investment_name,
-        scheme_name: formData.scheme_name,
-        allocated_quantity: parseFloat(formData.allocated_quantity),
-        rate: parseFloat(formData.rate),
-        unit: formData.unit,
-      };
-      const response = await fetch(
-        "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/demand-generation/",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        },
-      );
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to create demand");
-      }
-      setFormData({
-        sub_investment_name: "",
-        scheme_name: "",
-        allocated_quantity: "",
-        rate: "",
-        unit: "",
-      });
-      setShowAddModal(false);
-      setSuccess("डिमांड सफलतापूर्वक बनाई गई!");
-      await fetchDemands();
-      setTimeout(() => setSuccess(""), 3000);
-    } catch (err) {
-      console.error("Error creating demand:", err);
-      setError(
-        err.message ||
-          "डिमांड बनाने में त्रुटि। कृपया बाद में पुन: प्रयास करें।",
-      );
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -476,8 +411,7 @@ const DemandView = () => {
   };
 
   const handleCloseModal = (modalType) => {
-    if (modalType === "add") setShowAddModal(false);
-    else if (modalType === "edit") {
+    if (modalType === "edit") {
       setShowEditModal(false);
       setCurrentDemand(null);
     } else if (modalType === "delete") {
@@ -496,12 +430,6 @@ const DemandView = () => {
       unit: "",
     });
     setError("");
-  };
-
-  const handleLogout = () => {
-    clearCenter();
-    logout();
-    navigate("/", { replace: true });
   };
 
   const exportDemandsToExcel = () => {
@@ -829,18 +757,10 @@ const DemandView = () => {
     <>
       <DashBoardHeader />
       <Container fluid className="py-4 bg-home">
-        <Row className="mb-4 table-m-top">
+        <Row className="mb-4">
           <Col>
             <div className="d-flex justify-content-between align-items-center">
               <h2>डिमांड प्रबंधन</h2>
-              <div className="d-flex gap-2">
-                <Button variant="primary" onClick={() => setShowAddModal(true)}>
-                  <RiAddLine /> नई डिमांड जोड़ें
-                </Button>
-                <Button variant="danger" onClick={handleLogout}>
-                  लॉगआउट
-                </Button>
-              </div>
             </div>
           </Col>
         </Row>
@@ -872,13 +792,6 @@ const DemandView = () => {
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                    <Button
-                      style={{ marginLeft: "10px", fontSize: "10px" }}
-                      variant="primary"
-                      onClick={() => setShowAddModal(true)}
-                    >
-                      <RiAddLine /> नई डिमांड जोड़ें
-                    </Button>
                   </InputGroup>
                   <Button
                     variant="outline-success"
@@ -1337,113 +1250,6 @@ const DemandView = () => {
           </Col>
         </Row>
       </Container>
-
-      {/* Add Demand Modal */}
-      <Modal show={showAddModal} onHide={() => handleCloseModal("add")}>
-        <Modal.Header closeButton>
-          <Modal.Title>नई डिमांड जोड़ें</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          {error && <Alert variant="danger">{error}</Alert>}
-          <Form
-            onSubmit={(e) => {
-              e.preventDefault();
-            }}
-          >
-            <Form.Group className="mb-3">
-              <Form.Label>
-                उप-मद का नाम <span className="text-danger">*</span>
-              </Form.Label>
-              <Form.Control
-                type="text"
-                name="sub_investment_name"
-                value={formData.sub_investment_name}
-                onChange={handleInputChange}
-                placeholder="जैसे: आलू-1, सोलर पैनल स्थापना"
-                required
-              />
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>योजना का नाम</Form.Label>
-              <Form.Control
-                type="text"
-                name="scheme_name"
-                value={formData.scheme_name}
-                onChange={handleInputChange}
-                placeholder="जैसे: PM-KUSUM Scheme"
-              />
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>
-                इकाई <span className="text-danger">*</span>
-              </Form.Label>
-              <Form.Control
-                type="text"
-                name="unit"
-                value={formData.unit}
-                onChange={handleInputChange}
-                placeholder="Kg / Quintal / Nos"
-                required
-              />
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>
-                , टिहरी का कुल लक्ष्य <span className="text-danger">*</span>
-              </Form.Label>
-              <Form.Control
-                type="number"
-                step="0.01"
-                name="allocated_quantity"
-                value={formData.allocated_quantity}
-                onChange={handleInputChange}
-                placeholder="जैसे: 120.50"
-                required
-              />
-            </Form.Group>
-            <Form.Group className="mb-3">
-              <Form.Label>
-                कृषक विक्रय दर / अनुदान दर{" "}
-                <span className="text-danger">*</span>
-              </Form.Label>
-              <Form.Control
-                type="number"
-                step="0.01"
-                name="rate"
-                value={formData.rate}
-                onChange={handleInputChange}
-                placeholder="जैसे: 45000.00"
-                required
-              />
-            </Form.Group>
-          </Form>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => handleCloseModal("add")}
-          >
-            रद्द करें
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            onClick={handleAddDemand}
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? (
-              <>
-                <Spinner as="span" animation="border" size="sm" />
-                <span className="ms-2">जोड़ा जा रहा है...</span>
-              </>
-            ) : (
-              <>
-                <RiSaveLine /> जोड़ें
-              </>
-            )}
-          </Button>
-        </Modal.Footer>
-      </Modal>
 
       {/* Edit Demand Modal */}
       <Modal show={showEditModal} onHide={() => handleCloseModal("edit")}>
