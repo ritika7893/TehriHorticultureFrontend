@@ -53,7 +53,7 @@ function NavBar() {
             <div className="awc-title">
               <span className="awc-subtitle">
                 <span className="br-span">
-                  उद्यान एंव खाद्य प्रसंस्करण विभाग,{" "}
+                  उद्यान एवं खाद्य प्रसंस्करण विभाग,{" "}
                 </span>{" "}
                 उत्तराखण्ड
               </span>
