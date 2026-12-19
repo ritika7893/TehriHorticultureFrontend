@@ -58,7 +58,7 @@ function NavBar() {
                 उत्तराखण्ड
               </span>
               <span className="br-span">
-                कार्यालय-उद्यान विशेषज्ञ टिहरी गढ़वाल
+                जिला उद्यान कार्यालय टिहरी गढ़वाल
               </span>
             </div>
           </div>
