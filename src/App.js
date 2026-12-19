@@ -63,6 +63,7 @@ import SavedSpicesEntries from "./componets/center_dashboard/SavedSpicesEntries"
 import KisanAavedan from "./componets/kishanavedan/KisanAvedan";
 import DragfruitsAndKiwi from "./componets/kishanavedan/DragfruitsAndKiwi";
 import KiwiFruits from "./componets/kishanavedan/KiwiFruits";
+import CenterTrainingRegistration from "./componets/center_dashboard/CenterTrainingRegistration";
 
 
 // Navbar wrapper component that uses useAuth (must be inside AuthProvider)
@@ -92,7 +93,8 @@ function NavbarWrapper() {
     "/TrainingRegistration",
     "/KisanAvedan",
     "/DragfruitsAndKiwi",
-    "/KiwiFruits"
+    "/KiwiFruits",
+    "/CenterTrainingRegistration"
   ]);
   const hiddenPaths = new Set([
     "/Dashboard",
@@ -127,11 +129,19 @@ function NavbarWrapper() {
     "/TrainingRegistration",
     "/KisanAvedan",
     "/DragfruitsAndKiwi",
-    "/KiwiFruits"
+    "/KiwiFruits",
+    "/CenterTrainingRegistration"
     
   ]);
 
-  if (dashboardHeaderPaths.has(location.pathname) && user) {
+  if (
+    dashboardHeaderPaths.has(location.pathname) &&
+    user &&
+    !(
+      location.pathname === "/CenterTrainingRegistration" &&
+      user.loginType === "demand"
+    )
+  ) {
     return <DashBoardHeader />;
   }
 
@@ -210,6 +220,15 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
+          <Route
+          path="/CenterTrainingRegistration"
+          element={
+            <ProtectedRoute allowedLoginTypes={["admin", "demand"]}>
+              <CenterTrainingRegistration />
+            </ProtectedRoute>
+          }
+        />
+        
          <Route
           path="/DragfruitsAndKiwi"
           element={

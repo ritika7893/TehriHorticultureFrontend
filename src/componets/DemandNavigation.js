@@ -45,15 +45,19 @@ const DemandNavigation = () => {
             >
               डिमांड जनरेशन
             </Nav.Link>
-             {/* <Nav.Link
-              active={isActive("/MonthAttendance")}
-              onClick={() => navigate("/MonthAttendance")}
+
+            <Nav.Link
+              active={isActive("/CenterTrainingRegistration")}
+              onClick={() => navigate("/CenterTrainingRegistration")}
               style={{
-                fontWeight: isActive("/MonthAttendance") ? "bold" : "normal",
+                fontWeight: isActive("/CenterTrainingRegistration")
+                  ? "bold"
+                  : "normal",
               }}
             >
-              मासिक उपस्थिति
-            </Nav.Link> */}
+              प्रशिक्षण पंजीकरण
+            </Nav.Link>
+          
             
             <NavDropdown
               title="एंट्री"

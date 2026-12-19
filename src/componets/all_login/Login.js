@@ -406,6 +406,7 @@ export default function Login() {
                       aria-label="Select login type"
                     >
                       <option value="regular">Admin Login</option>
+                     <option value="nursery">Nursery Login</option>
                       <option value="demand">Center Login</option>
                     
                     </Form.Select>
