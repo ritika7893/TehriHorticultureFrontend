@@ -9,6 +9,7 @@ import {
   Form,
   Alert,
   Spinner,
+  Modal,
 } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { useCenter } from "./all_login/CenterContext";
@@ -37,6 +38,15 @@ const DemandGenerate = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationError, setValidationError] = useState("");
   const [editingDemandByCenter, setEditingDemandByCenter] = useState(null);
+  const [creatingDemand, setCreatingDemand] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newDemand, setNewDemand] = useState({
+    sub_investment_name: "",
+    unit: "",
+    allocated_quantity: "",
+    rate: "",
+    scheme_name: "",
+  });
 
   /* 🔐 Auth check */
   useEffect(() => {
@@ -80,6 +90,67 @@ const DemandGenerate = () => {
     fetchDemands();
     fetchCenterDemands();
   }, []);
+
+  const handleNewDemandChange = ({ target: { name, value } }) => {
+    setNewDemand((current) => ({ ...current, [name]: value }));
+  };
+
+  const handleCreateDemand = async (event) => {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+
+    const requiredFields = [
+      "sub_investment_name",
+      "unit",
+      "allocated_quantity",
+      "rate",
+      "scheme_name",
+    ];
+
+    if (
+      requiredFields.some((field) => !String(newDemand[field]).trim()) ||
+      !centerData.centerName
+    ) {
+      setError("कृपया सभी डिमांड फ़ील्ड भरें");
+      return;
+    }
+
+    const payload = {
+      sub_investment_name: newDemand.sub_investment_name.trim(),
+      unit: newDemand.unit.trim(),
+      allocated_quantity: newDemand.allocated_quantity.trim(),
+      rate: newDemand.rate.trim(),
+      center_name: centerData.centerName,
+      scheme_name: newDemand.scheme_name.trim(),
+    };
+
+    setCreatingDemand(true);
+    try {
+      const res = await fetch(`${API_BASE}/demand-generation/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error();
+
+      setSuccess("डिमांड सफलतापूर्वक जनरेट की गई");
+      setNewDemand({
+        sub_investment_name: "",
+        unit: "",
+        allocated_quantity: "",
+        rate: "",
+        scheme_name: "",
+      });
+      setShowCreateModal(false);
+      await fetchDemands();
+      setTimeout(() => setSuccess(""), 3000);
+    } catch {
+      setError("डिमांड जनरेट करने में त्रुटि");
+    } finally {
+      setCreatingDemand(false);
+    }
+  };
 
   // Custom onChange handler for real-time validation
   const handleDemandedQuantityChange = (e, maxQuantity) => {
@@ -452,6 +523,12 @@ const DemandGenerate = () => {
                 <h5 className="mb-0 fw-bold">डिमांड जनरेशन</h5>
                 <small className="opacity-75">{centerData.centerName}</small>
               </div>
+              <Button
+                onClick={() => setShowCreateModal(true)}
+                variant="light"
+              >
+                नई डिमांड जनरेट करें
+              </Button>
             </div>
           </div>
         </Col>
@@ -459,6 +536,107 @@ const DemandGenerate = () => {
 
       {error && <Alert variant="danger">{error}</Alert>}
       {success && <Alert variant="success">{success}</Alert>}
+
+      <Modal
+        show={showCreateModal}
+        onHide={() => setShowCreateModal(false)}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>नई डिमांड जनरेट करें</Modal.Title>
+        </Modal.Header>
+        <Form onSubmit={handleCreateDemand}>
+          <Modal.Body>
+            <Row className="g-3">
+              <Col md={6}>
+                <Form.Group>
+                  <Form.Label>उप-मद का नाम</Form.Label>
+                  <Form.Control
+                    name="sub_investment_name"
+                    value={newDemand.sub_investment_name}
+                    onChange={handleNewDemandChange}
+                    required
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group>
+                  <Form.Label>इकाई</Form.Label>
+                  <Form.Control
+                    name="unit"
+                    value={newDemand.unit}
+                    onChange={handleNewDemandChange}
+                    required
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group>
+                  <Form.Label>कुल लक्ष्य</Form.Label>
+                  <Form.Control
+                    type="number"
+                    step="0.01"
+                    name="allocated_quantity"
+                    value={newDemand.allocated_quantity}
+                    onChange={handleNewDemandChange}
+                    required
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group>
+                  <Form.Label>दर</Form.Label>
+                  <Form.Control
+                    type="number"
+                    step="0.01"
+                    name="rate"
+                    value={newDemand.rate}
+                    onChange={handleNewDemandChange}
+                    required
+                  />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group>
+                  <Form.Label>केंद्र का नाम</Form.Label>
+                  <Form.Control value={centerData.centerName || ""} readOnly />
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group>
+                  <Form.Label>योजना का नाम</Form.Label>
+                  <Form.Control
+                    name="scheme_name"
+                    value={newDemand.scheme_name}
+                    onChange={handleNewDemandChange}
+                    required
+                  />
+                </Form.Group>
+              </Col>
+            </Row>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button
+              variant="secondary"
+              onClick={() => setShowCreateModal(false)}
+              disabled={creatingDemand}
+            >
+              रद्द करें
+            </Button>
+            <Button
+              type="submit"
+              disabled={creatingDemand}
+              style={{ backgroundColor: "#0d9488", borderColor: "#0d9488" }}
+            >
+              {creatingDemand ? (
+                <Spinner animation="border" size="sm" />
+              ) : (
+                "डिमांड जनरेट करें"
+              )}
+            </Button>
+          </Modal.Footer>
+        </Form>
+      </Modal>
 
       {/* 📋 Demand List */}
       <Row>
