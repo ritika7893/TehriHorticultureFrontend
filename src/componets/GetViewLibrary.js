@@ -28,7 +28,7 @@ const LIBRARY_CATEGORIES_API_URL = `${LIBRARY_API_URL}/categories`;
 const DETAILS_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/center-link-details-bycenter";
 const MEDIA_BASE_URL =
-  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend";
+  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/media";
 
 const getToken = () =>
   localStorage.getItem("access_token") || localStorage.getItem("token");
@@ -128,10 +128,12 @@ const getError = (error, fallback) =>
 
 const getFileUrl = (file) => {
   if (!file) return null;
-  const value = String(file);
+  const value = String(file).trim();
   return /^https?:\/\//i.test(value)
     ? value
-    : `${MEDIA_BASE_URL}/${value.replace(/^\/+/, "")}`;
+    : `${MEDIA_BASE_URL}/${value
+        .replace(/^\/+/, "")
+        .replace(/^media\//i, "")}`;
 };
 
 const formatDate = (date) => {

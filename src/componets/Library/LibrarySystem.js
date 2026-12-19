@@ -37,7 +37,7 @@ const MEDIA_BASE_URL =
 const CENTER_LINKS_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/center-links";
 const CENTERS_API_URL =
-  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/centres";
+  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/get-centers";
 const CENTER_LIBRARY_SHARE_URL = "https://dhokotdwar.in/LibrarySystem";
 
 const LibrarySystem = () => {
@@ -502,17 +502,24 @@ const LibrarySystem = () => {
         headers: getHeaders(),
       });
 
-      // /api/centres/ returns a direct array like:
-      // [{ id: 49, name: "टिहरी", is_active: true }, ...]
-      const centerList = Array.isArray(response.data)
-        ? response.data
-            .filter((center) => center?.is_active === true)
-            .map((center) => ({
-              id: center.id,
-              name: center.name,
-            }))
-            .filter((center) => center.id !== null && center.id !== undefined)
-        : [];
+      const centerData = Array.isArray(response.data?.data)
+        ? response.data.data
+        : Array.isArray(response.data)
+          ? response.data
+          : [];
+
+      const centerList = centerData
+        .map((center, index) =>
+          typeof center === "string"
+            ? { id: index, name: center.trim() }
+            : normalizeCenter(center, index),
+        )
+        .filter(
+          (center) =>
+            center.id !== null &&
+            center.id !== undefined &&
+            String(center.name || "").trim(),
+        );
 
       setCenters(centerList);
     } catch (error) {
