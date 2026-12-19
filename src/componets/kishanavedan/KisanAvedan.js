@@ -13,7 +13,7 @@ const getCenterNameFromUser = (authUser) => {
 };
 
 const API_VERMI = "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/vermicompost-kisan/";
-const DISTRICT_NAME = "पौड़ी गढ़वाल";
+const DISTRICT_NAME = "टिहरी";
 
 const centerStore = { value: "", onChange: null };
 

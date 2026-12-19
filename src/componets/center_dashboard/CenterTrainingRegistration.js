@@ -23,11 +23,10 @@ import {
 } from "react-icons/fa";
 import * as XLSX from "xlsx";
 import html2pdf from "html2pdf.js";
+import { useAuth } from "../../context/AuthContext";
 
 const API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/training/";
-const CENTERS_URL =
-  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/get-centers/";
 
 const MONTHS = [
   ["January", "जनवरी"],
@@ -109,14 +108,17 @@ const getErrorMessage = (data, fallback) => {
 };
 
 const CenterTrainingRegistration = () => {
+  const { user } = useAuth();
+  const centerName = String(user?.username ?? "").trim();
   const [records, setRecords] = useState([]);
-  const [centers, setCenters] = useState([]);
-  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [formData, setFormData] = useState(() => ({
+    ...EMPTY_FORM,
+    centre_name: centerName,
+  }));
   const [fieldErrors, setFieldErrors] = useState({});
   const [editingId, setEditingId] = useState(null);
   const [activeTab, setActiveTab] = useState("saved");
   const [loading, setLoading] = useState(true);
-  const [loadingCenters, setLoadingCenters] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
   const [selectedIds, setSelectedIds] = useState([]);
@@ -160,57 +162,13 @@ const CenterTrainingRegistration = () => {
     loadRecords();
   }, [loadRecords]);
 
-  useEffect(() => {
-    let active = true;
-
-    const loadCenters = async () => {
-      try {
-        const response = await fetch(CENTERS_URL);
-        const data = await readResponse(response);
-
-        if (!response.ok) {
-          throw new Error(
-            getErrorMessage(data, "केंद्रों की सूची प्राप्त नहीं हो सकी।"),
-          );
-        }
-
-        const centerList = Array.isArray(data?.data)
-          ? data.data
-          : Array.isArray(data)
-            ? data
-            : [];
-
-        if (active) {
-          setCenters(
-            [...new Set(centerList.map((center) => String(center).trim()).filter(Boolean))]
-              .sort((first, second) => first.localeCompare(second)),
-          );
-        }
-      } catch (error) {
-        if (active) {
-          setMessage({
-            type: "danger",
-            text: error.message || "केंद्रों की सूची प्राप्त नहीं हो सकी।",
-          });
-        }
-      } finally {
-        if (active) setLoadingCenters(false);
-      }
-    };
-
-    loadCenters();
-    return () => {
-      active = false;
-    };
-  }, []);
-
   const handleChange = ({ target: { name, value } }) => {
     setFormData((current) => ({ ...current, [name]: value }));
     setFieldErrors((current) => ({ ...current, [name]: "" }));
   };
 
   const resetForm = () => {
-    setFormData(EMPTY_FORM);
+    setFormData({ ...EMPTY_FORM, centre_name: centerName });
     setFieldErrors({});
     setEditingId(null);
   };
@@ -242,8 +200,8 @@ const CenterTrainingRegistration = () => {
       errors.month = "मान्य माह चुनें।";
     }
 
-    if (!errors.centre_name && !centers.includes(formData.centre_name)) {
-      errors.centre_name = "मान्य केंद्र का नाम चुनें।";
+    if (!errors.centre_name && formData.centre_name !== centerName) {
+      errors.centre_name = "केंद्र का नाम लॉगिन किए गए केंद्र से मेल नहीं खाता।";
     }
 
     if (
@@ -340,7 +298,7 @@ const CenterTrainingRegistration = () => {
     setFormData({
       subject: record.subject ?? "",
       month: record.month ?? "",
-      centre_name: record.centre_name ?? "",
+      centre_name: centerName,
       mobile_number: record.mobile_number ?? "",
       address: record.address ?? "",
       farmer_name: record.farmer_name ?? "",
@@ -632,9 +590,6 @@ const CenterTrainingRegistration = () => {
         );
       }
 
-      const centersByName = new Map(
-        centers.map((center) => [center.trim(), center]),
-      );
       const validMonths = new Map(
         MONTHS.map(([month]) => [month.toLowerCase(), month]),
       );
@@ -669,10 +624,9 @@ const CenterTrainingRegistration = () => {
           return;
         }
 
-        const centerName = centersByName.get(values.centre_name);
-        if (!centerName) {
+        if (values.centre_name !== centerName) {
           errors.push(
-            `पंक्ति ${rowNumber}: केंद्र "${values.centre_name}" उपलब्ध केंद्रों से मेल नहीं खाता।`,
+            `पंक्ति ${rowNumber}: केंद्र "${values.centre_name}" लॉगिन किए गए केंद्र से मेल नहीं खाता।`,
           );
           return;
         }
@@ -810,7 +764,7 @@ const CenterTrainingRegistration = () => {
               type="file"
               accept=".xlsx,.xls"
               onChange={handleExcelFile}
-              disabled={uploadingExcel || loadingCenters}
+              disabled={uploadingExcel}
               aria-label="प्रशिक्षण Excel फाइल अपलोड करें"
               style={{ maxWidth: "250px" }}
             />
@@ -940,26 +894,13 @@ const CenterTrainingRegistration = () => {
                   <Form.Label>
                     केंद्र का नाम <span className="text-danger">*</span>
                   </Form.Label>
-                  <Form.Select
+                  <Form.Control
                     name="centre_name"
                     value={formData.centre_name}
-                    onChange={handleChange}
-                    disabled={loadingCenters}
+                    readOnly
                     isInvalid={Boolean(fieldErrors.centre_name)}
-                    required
-                  >
-                    <option value="">-- केंद्र चुनें --</option>
-                    {centers.map((center) => (
-                      <option key={center} value={center}>
-                        {center}
-                      </option>
-                    ))}
-                  </Form.Select>
-                  {loadingCenters && (
-                    <Form.Text className="text-muted">
-                      केंद्र लोड हो रहे हैं...
-                    </Form.Text>
-                  )}
+                    required disabled
+                  />
                   <Form.Control.Feedback type="invalid">
                     {fieldErrors.centre_name}
                   </Form.Control.Feedback>

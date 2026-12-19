@@ -5,7 +5,7 @@
 
 import { esc, fmt0, fmtN, num, roField, roSelect, words } from "./adminPrintCommon";
 
-const DISTRICT_NAME = "पौड़ी गढ़वाल";
+const DISTRICT_NAME = "टिहरी";
 
 const genderFromApi = (value) => {
   const key = String(value || "").trim().toLowerCase();

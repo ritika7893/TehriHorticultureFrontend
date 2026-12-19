@@ -401,7 +401,7 @@ const buildAffidavitHtml = (state) => {
   const address = [form.village, form.post, form.block, form.district, "उत्तराखण्ड"].filter(Boolean).join(", ");
   const addressLine = isKiwi
     ? `${esc([form.village, form.post, form.block, form.district].filter(Boolean).join(", "))}, उत्तराखण्ड, सत्यनिष्ठा से शपथपूर्वक निम्नलिखित घोषणा ${genderText("करता", "करती", "करता/करती")} हूँ कि—`
-    : `${esc(address)}, पौड़ी गढ़वाल, उत्तराखण्ड, सत्यनिष्ठा से शपथपूर्वक निम्नलिखित घोषणा ${genderText("करता", "करती", "करता/करती")} हूँ कि—`;
+    : `${esc(address)}, टिहरी, उत्तराखण्ड, सत्यनिष्ठा से शपथपूर्वक निम्नलिखित घोषणा ${genderText("करता", "करती", "करता/करती")} हूँ कि—`;
 
   const list = [
     ...(coMode ? clauses.opening : clauses.openingSolo),

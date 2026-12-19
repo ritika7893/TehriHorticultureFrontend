@@ -60,7 +60,7 @@ const MASTER = {
     const landRowsHtml = landRows.filter(r => r.rel && (r.name || num(r.area))).map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.rel === "सहखातेदार" ? "सह-खातेदार" : r.rel)}</td><td>${esc(r.name || "—")}</td><td>${esc(r.father || "—")}</td><td>${esc(r.village || "—")}</td><td>${esc(r.khata || "—")}</td><td>${esc(r.khasra || "—")}</td><td class="money">${num(r.area).toFixed(4)}</td></tr>`).join("");
     const affHtml = `<article class="aff-doc"><div class="doc-title">${esc(m.name)}</div>
       <div class="doc-subtitle">लाभार्थी स्व-घोषणा एवं शपथ-पत्र — ${coMode ? "स्वयं + सह-खातेदार" : "केवल स्वयं की भूमि"}</div>
-      <p>मैं श्री/श्रीमती ${esc(form.name)}, पुत्र/पुत्री/पत्नी श्री ${esc(form.father)}, निवासी ${address}, पौड़ी गढ़वाल, उत्तराखण्ड, सत्यनिष्ठा से शपथपूर्वक निम्नलिखित घोषणा ${pron} हूँ कि—</p>
+      <p>मैं श्री/श्रीमती ${esc(form.name)}, पुत्र/पुत्री/पत्नी श्री ${esc(form.father)}, निवासी ${address}, टिहरी, उत्तराखण्ड, सत्यनिष्ठा से शपथपूर्वक निम्नलिखित घोषणा ${pron} हूँ कि—</p>
       <ol>${clauses.map(clause => `<li>${clause}</li>`).join("")}</ol>
       <h3>भूमि एवं ${coMode ? "सह-खातेदार " : ""}विवरण</h3>
       <table><thead><tr><th>क्र.</th><th>भूमि किसकी</th><th>नाम</th><th>पिता/पति</th><th>ग्राम</th><th>खाता</th><th>खसरा/गाटा</th><th>प्रस्तावित भूमि (हे०)</th></tr></thead><tbody>${landRowsHtml}</tbody><tfoot><tr><th colspan="7">कुल प्रस्तावित क्षेत्रफल</th><th>${hectare().toFixed(4)} हे०</th></tr></tfoot></table>

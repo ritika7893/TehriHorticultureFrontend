@@ -175,7 +175,7 @@ const AdminVetanMang = () => {
             कार्यालय — प्रभारी, उद्यान सचल दल केन्द्र ${centerName}
           </div>
           <div class="vm-print-subtitle">
-            विकासखण्ड ${centerName}, जनपद पौड़ी गढ़वाल (उत्तराखण्ड)
+            विकासखण्ड ${centerName}, जनपद टिहरी (उत्तराखण्ड)
           </div>
         </div>
 
@@ -191,7 +191,7 @@ const AdminVetanMang = () => {
         <div class="vm-print-address">
           सेवा में,<br>
           श्रीमान उद्यान विशेषज्ञ,<br>
-          टिहरी, जनपद पौड़ी गढ़वाल।
+          टिहरी, जनपद टिहरी।
         </div>
 
         <div class="vm-print-subject">
@@ -279,7 +279,7 @@ const AdminVetanMang = () => {
           ( हस्ताक्षर )<br>
           प्रभारी<br>
           उद्यान सचल दल केन्द्र, ${centerName}<br>
-          जनपद पौड़ी गढ़वाल
+          जनपद टिहरी
         </div>
 
         <div class="vm-print-cc">

@@ -165,7 +165,7 @@ function VetanMang() {
       <div class="doc-header">
         <h1>उद्यान एवं खाद्य प्रसंस्करण विभाग, उत्तराखण्ड</h1>
         <h2>कार्यालय — प्रभारी, उद्यान सचल दल केन्द्र ${report.center_name}</h2>
-        <h3>विकासखण्ड ${report.center_name}, जनपद पौड़ी गढ़वाल (उत्तराखण्ड)</h3>
+        <h3>विकासखण्ड ${report.center_name}, जनपद टिहरी (उत्तराखण्ड)</h3>
       </div>
 
       <div class="ref-date">
@@ -176,7 +176,7 @@ function VetanMang() {
       <div class="to-address">
         सेवा में,<br>
         श्रीमान उद्यान विशेषज्ञ,<br>
-        टिहरी, जनपद पौड़ी गढ़वाल।
+        टिहरी, जनपद टिहरी।
       </div>
 
       <div class="subject">
@@ -241,7 +241,7 @@ function VetanMang() {
         ( हस्ताक्षर )<br>
         प्रभारी<br>
         उद्यान सचल दल केन्द्र, ${report.center_name}<br>
-        जनपद पौड़ी गढ़वाल
+        जनपद टिहरी
       </div>
 
       <div class="cc-section">
@@ -726,7 +726,7 @@ function VetanMang() {
           <div class="doc-header">
             <h1>उद्यान एवं खाद्य प्रसंस्करण विभाग, उत्तराखण्ड</h1>
             <h2>कार्यालय — प्रभारी, उद्यान सचल दल केन्द्र ${firstReport.center_name || ""}</h2>
-            <h3>विकासखण्ड ${firstReport.center_name || ""}, जनपद पौड़ी गढ़वाल (उत्तराखण्ड)</h3>
+            <h3>विकासखण्ड ${firstReport.center_name || ""}, जनपद टिहरी (उत्तराखण्ड)</h3>
           </div>
 
           <div class="ref-date">
@@ -744,7 +744,7 @@ function VetanMang() {
           <div class="to-address">
             सेवा में,<br>
             श्रीमान उद्यान विशेषज्ञ,<br>
-            टिहरी, जनपद पौड़ी गढ़वाल।
+            टिहरी, जनपद टिहरी।
           </div>
 
           <div class="subject">
@@ -825,7 +825,7 @@ function VetanMang() {
             ( हस्ताक्षर )<br>
             प्रभारी<br>
             उद्यान सचल दल केन्द्र, ${firstReport.center_name || ""}<br>
-            जनपद पौड़ी गढ़वाल
+            जनपद टिहरी
           </div>
 
           <div class="cc-section">

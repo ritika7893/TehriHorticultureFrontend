@@ -5,7 +5,7 @@
 
 import { esc, fmt0, fmtN, num, roField, roSelect, words } from "./adminPrintCommon";
 
-const DISTRICT_NAME = "पौड़ी गढ़वाल";
+const DISTRICT_NAME = "टिहरी";
 
 const GENDER_BACK = { male: "पुरुष", पुरुष: "पुरुष", female: "महिला", महिला: "महिला" };
 const CAT_BACK = { general: "सामान्य", सामान्य: "सामान्य", obc: "OBC", sc: "SC", st: "ST", female: "महिला" };

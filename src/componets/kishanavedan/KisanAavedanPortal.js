@@ -421,7 +421,7 @@ export default function KisanAavedanPortal() {
           dlWork: "work",
           dlOther: "other",
         };
-        const DISTRICT_NAME = "पौड़ी गढ़वाल";
+        const DISTRICT_NAME = "टिहरी";
 
         const blank = () => ({
           scheme: "fencing",
@@ -1186,7 +1186,7 @@ export default function KisanAavedanPortal() {
               <tr><td class="flabel">ग्राम</td><td><input data-f="village" value="${esc(S.f.village || "")}"></td></tr>
               <tr><td class="flabel">पोस्ट ऑफिस</td><td><input data-f="post" value="${esc(S.f.post || "")}"></td></tr>
               <tr><td class="flabel">विकास खण्ड</td><td><input data-f="block" value="${esc(S.f.block || "")}"></td></tr>
-              <tr><td class="flabel">जनपद</td><td><input data-f="dist" value="${esc(S.f.dist || "पौड़ी गढ़वाल")}" readonly></td></tr>
+              <tr><td class="flabel">जनपद</td><td><input data-f="dist" value="${esc(S.f.dist || "टिहरी")}" readonly></td></tr>
               <tr><td class="flabel">मोबाइल नंबर</td><td><input data-f="mob" value="${esc(S.f.mob || "")}"></td></tr>
               <tr><td class="flabel">आधार संख्या</td><td><input data-f="aadhar" value="${esc(S.f.aadhar || "")}"></td></tr>
               <tr><td class="flabel">वर्ग</td><td><select data-f="cat"><option>सामान्य</option><option>OBC</option><option>SC</option><option>ST</option><option>महिला</option></select></td></tr>
@@ -1622,7 +1622,7 @@ export default function KisanAavedanPortal() {
         function validateDistrict(showMessage = true) {
           if (String(S.f.dist || "").trim() !== DISTRICT_NAME) {
             if (showMessage)
-              apiMsg("जनपद केवल 'पौड़ी गढ़वाल' होना चाहिए।", "bad");
+              apiMsg("जनपद केवल 'टिहरी' होना चाहिए।", "bad");
             return false;
           }
           return true;
