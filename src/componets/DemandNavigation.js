@@ -60,7 +60,7 @@ const DemandNavigation = () => {
           
             
             <NavDropdown
-              title="एंट्री"
+              title="क्षेत्र एवं उत्पादन आँकड़े"
               id="entry-nav-dropdown"
               style={{
                 fontWeight:
@@ -181,7 +181,7 @@ const DemandNavigation = () => {
            
              {/* First Dropdown: एंट्री */}
             <NavDropdown
-              title="क्षेत्र एवं उत्पादन आँकड़े"
+              title="डेटा एंट्री"
               id="entry-nav-dropdown"
               style={{
                 fontWeight:

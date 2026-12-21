@@ -45,12 +45,7 @@ function DashBoardHeader() {
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="me-auto">
             {/* Use as={NavLink} to let React Router handle active states and routing */}
-           
           
-           
-           
-
-            
 
             <Nav.Link as={NavLink} to="/TrainingRegistration">
               प्रशिक्षण पंजीकरण
@@ -78,7 +73,7 @@ function DashBoardHeader() {
             </Nav.Link> 
 
             <NavDropdown
-              title=" रिपोर्ट"
+              title=" क्षेत्र एवं उत्पादन आँकड़े"
               id="admin-report-nav-dropdown"
             >
               <NavDropdown.Item as={Link} to="/AdminVegetableReport">
@@ -95,7 +90,7 @@ function DashBoardHeader() {
               </NavDropdown.Item>
             </NavDropdown>
   <NavDropdown 
-              title="क्षेत्र एवं उत्पादन आँकड़े" 
+              title="डेटा एंट्री" 
               id="basic-nav-dropdown" 
               active={dataEntryRoutes.includes(location.pathname)}
             >

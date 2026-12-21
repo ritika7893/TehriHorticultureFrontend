@@ -126,6 +126,20 @@ function VetanMang() {
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [previewReport, setPreviewReport] = useState(null);
 
+  // Prevent background page scroll while either modal is open
+  useEffect(() => {
+    const isAnyModalOpen = showFormModal || showPreviewModal;
+    if (isAnyModalOpen) {
+      document.body.classList.add("vm-modal-open");
+    } else {
+      document.body.classList.remove("vm-modal-open");
+    }
+
+    return () => {
+      document.body.classList.remove("vm-modal-open");
+    };
+  }, [showFormModal, showPreviewModal]);
+
   const openAddModal = () => {
     setShowFormModal(true);
   };
@@ -262,6 +276,7 @@ function VetanMang() {
     setShowPreviewModal(false);
     setTimeout(() => {
       const printWindow = window.open("", "_blank");
+      if (!printWindow) return;
       printWindow.document.write(`
         <html>
         <head>
@@ -405,11 +420,6 @@ function VetanMang() {
     const updatedReportData = [...formData.report_data];
     updatedReportData[rowIndex][colIndex] = value;
 
-    // Indices for logic
-    // 4: दिनांक (शुरू), 5: दिनांक (अंत), 6: छुट्टी (शुरू), 7: छुट्टी (अंत)
-    // 10: कुल दिन, 11: शेष
-
-    // Calculate Total Days (कुल दिन) - Difference between Start and End Date
     if (colIndex === 4 || colIndex === 5) {
       const startDateStr = updatedReportData[rowIndex][4];
       const endDateStr = updatedReportData[rowIndex][5];
@@ -418,7 +428,7 @@ function VetanMang() {
         const end = new Date(endDateStr);
         if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end >= start) {
           const diffTime = Math.abs(end - start);
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 to include start date
+          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
           updatedReportData[rowIndex][10] = diffDays.toString();
         } else {
           updatedReportData[rowIndex][10] = "";
@@ -428,7 +438,6 @@ function VetanMang() {
       }
     }
 
-    // Calculate Leave Balance (शेष) - Difference between Leave Start and Leave End
     if (colIndex === 6 || colIndex === 7) {
       const leaveStartStr = updatedReportData[rowIndex][6];
       const leaveEndStr = updatedReportData[rowIndex][7];
@@ -441,7 +450,7 @@ function VetanMang() {
           leaveEnd >= leaveStart
         ) {
           const diffTime = Math.abs(leaveEnd - leaveStart);
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 to include start date
+          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
           updatedReportData[rowIndex][11] = diffDays.toString();
         } else {
           updatedReportData[rowIndex][11] = "";
@@ -456,7 +465,7 @@ function VetanMang() {
 
   const addRow = () => {
     const newRow = Array(14).fill("");
-    newRow[0] = formData.report_data.length + 1; // Auto increment क्र.
+    newRow[0] = formData.report_data.length + 1;
     setFormData({
       ...formData,
       report_data: [...formData.report_data, newRow],
@@ -467,7 +476,6 @@ function VetanMang() {
     const updatedReportData = formData.report_data.filter(
       (_, index) => index !== rowIndex,
     );
-    // Re-number क्र. column after deletion
     updatedReportData.forEach((row, index) => {
       row[0] = index + 1;
     });
@@ -507,6 +515,7 @@ function VetanMang() {
           subject: "वेतन मांग पत्र एवं उपस्थिति सूचना",
           report_data: [],
         });
+        setShowFormModal(false);
         fetchReports();
       } else {
         throw new Error(result.message || "Submission failed");
@@ -522,7 +531,6 @@ function VetanMang() {
     }
   };
 
-  // Share all reports data
   const handleShareAll = async () => {
     if (!reports.length) {
       alert("कोई रिपोर्ट उपलब्ध नहीं है।");
@@ -560,7 +568,6 @@ function VetanMang() {
     }
   };
 
-  // ===== PRINT ALL REPORTS =====
   const handlePrintAll = () => {
     if (!reports.length) {
       alert("कोई रिपोर्ट उपलब्ध नहीं है।");
@@ -901,8 +908,16 @@ function VetanMang() {
       )}
 
       {showFormModal && (
-        <div className="vm-modal-overlay vm-add-report-overlay">
-          <div className="vm-modal vm-add-report-modal">
+        <div
+          className="vm-modal-overlay vm-add-report-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeAddModal();
+          }}
+        >
+          <div
+            className="vm-modal vm-add-report-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="vm-modal-header">
               <h2>नई रिपोर्ट दर्ज करें (Add New Report)</h2>
               <button
@@ -914,249 +929,245 @@ function VetanMang() {
               </button>
             </div>
 
-            {message.text && (
-              <div className={`vm-alert ${message.type}`}>{message.text}</div>
-            )}
+            <div className="vm-modal-scroll-body">
+              {message.text && (
+                <div className={`vm-alert ${message.type}`}>{message.text}</div>
+              )}
 
-            <form onSubmit={handleSubmit}>
-              <div className="vm-grid-2">
-                <div className="vm-input-group">
-                  <label>केंद्र का नाम (Center Name)</label>
-                  <input
-                    type="text"
-                    name="center_name"
-                    value={formData.center_name}
-                    readOnly
-                    className="vm-readonly-input"
-                  />
+              <form id="vm-add-report-form" onSubmit={handleSubmit}>
+                <div className="vm-grid-2">
+                  <div className="vm-input-group">
+                    <label>केंद्र का नाम (Center Name)</label>
+                    <input
+                      type="text"
+                      name="center_name"
+                      value={formData.center_name}
+                      readOnly
+                      className="vm-readonly-input"
+                    />
+                  </div>
+
+                  <div className="vm-input-group">
+                    <label>
+                      माह (Month) <span className="vm-required">*</span>
+                    </label>
+                    <select
+                      name="month"
+                      value={formData.month}
+                      onChange={handleInputChange}
+                      required
+                      className="vm-select-input"
+                    >
+                      <option value="">-- माह निवडा --</option>
+                      {MONTH_OPTIONS.map((month, idx) => (
+                        <option key={idx} value={month}>
+                          {month}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="vm-input-group">
+                    <label>
+                      वित्तीय वर्ष (Financial Year){" "}
+                      <span className="vm-required">*</span>
+                    </label>
+                    <select
+                      name="financial_year"
+                      value={formData.financial_year}
+                      onChange={handleInputChange}
+                      required
+                      className="vm-select-input"
+                    >
+                      {FINANCIAL_YEAR_OPTIONS.map((year, idx) => (
+                        <option key={idx} value={year}>
+                          {year}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="vm-input-group">
+                    <label>
+                      पत्र संख्या (Letter Number){" "}
+                      <span className="vm-required">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="letter_number"
+                      value={formData.letter_number}
+                      onChange={handleInputChange}
+                      required
+                    />
+                  </div>
+
+                  <div className="vm-input-group">
+                    <label>
+                      रिपोर्ट दिनांक (Report Date){" "}
+                      <span className="vm-required">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      name="report_date"
+                      value={formData.report_date}
+                      onChange={handleInputChange}
+                      required
+                    />
+                  </div>
+
+                  <div className="vm-input-group vm-full-width">
+                    <label>
+                      विषय (Subject) <span className="vm-required">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="subject"
+                      value={formData.subject}
+                      onChange={handleInputChange}
+                      required
+                    />
+                  </div>
                 </div>
 
-                <div className="vm-input-group">
-                  <label>
-                    माह (Month) <span className="vm-required">*</span>
-                  </label>
-                  <select
-                    name="month"
-                    value={formData.month}
-                    onChange={handleInputChange}
-                    required
-                    className="vm-select-input"
-                  >
-                    <option value="">-- माह निवडा --</option>
-                    {MONTH_OPTIONS.map((month, idx) => (
-                      <option key={idx} value={month}>
-                        {month}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <div className="vm-table-container">
+                  <div className="vm-table-header-bar">
+                    <h3>कर्मचारी विवरण (Employee Details)</h3>
+                    <button
+                      type="button"
+                      className="vm-btn vm-btn-secondary"
+                      onClick={addRow}
+                    >
+                      + पंक्ति जोड़ें (Add Row)
+                    </button>
+                  </div>
 
-                <div className="vm-input-group">
-                  <label>
-                    वित्तीय वर्ष (Financial Year){" "}
-                    <span className="vm-required">*</span>
-                  </label>
-                  <select
-                    name="financial_year"
-                    value={formData.financial_year}
-                    onChange={handleInputChange}
-                    required
-                    className="vm-select-input"
-                  >
-                    {FINANCIAL_YEAR_OPTIONS.map((year, idx) => (
-                      <option key={idx} value={year}>
-                        {year}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="vm-input-group">
-                  <label>
-                    पत्र संख्या (Letter Number){" "}
-                    <span className="vm-required">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="letter_number"
-                    value={formData.letter_number}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-
-                <div className="vm-input-group">
-                  <label>
-                    रिपोर्ट दिनांक (Report Date){" "}
-                    <span className="vm-required">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    name="report_date"
-                    value={formData.report_date}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-
-                <div className="vm-input-group vm-full-width">
-                  <label>
-                    विषय (Subject) <span className="vm-required">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleInputChange}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="vm-table-container">
-                <div className="vm-table-header-bar">
-                  <h3>कर्मचारी विवरण (Employee Details)</h3>
-                  <button
-                    type="button"
-                    className="vm-btn vm-btn-secondary"
-                    onClick={addRow}
-                  >
-                    + पंक्ति जोड़ें (Add Row)
-                  </button>
-                </div>
-
-                <div className="vm-table-scroll">
-                  <table className="vm-data-table">
-                    <thead>
-                      <tr>
-                        {TABLE_HEADERS.map((header, idx) => (
-                          <th key={idx}>{header}</th>
-                        ))}
-                        <th className="vm-action-col">कार्य (Action)</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {formData.report_data.length === 0 ? (
+                  <div className="vm-table-scroll">
+                    <table className="vm-data-table">
+                      <thead>
                         <tr>
-                          <td
-                            colSpan={TABLE_HEADERS.length + 1}
-                            className="vm-empty-row"
-                          >
-                            कृपया डेटा जोड़ने के लिए "पंक्ति जोड़ें" पर क्लिक
-                            करें
-                          </td>
+                          {TABLE_HEADERS.map((header, idx) => (
+                            <th key={idx}>{header}</th>
+                          ))}
+                          <th className="vm-action-col">कार्य (Action)</th>
                         </tr>
-                      ) : (
-                        formData.report_data.map((row, rIdx) => (
-                          <tr key={rIdx}>
-                            {row.map((cell, cIdx) => {
-                              // क्र. (cIdx === 0) should be read only and auto filled
-                              if (cIdx === 0) {
-                                return (
-                                  <td key={cIdx}>
-                                    <input
-                                      type="text"
-                                      value={cell}
-                                      readOnly
-                                      style={{
-                                        backgroundColor: "#f8f9fa",
-                                        fontWeight: "bold",
-                                      }}
-                                    />
-                                  </td>
-                                );
-                              }
-                              // Date inputs for दिनांक (शुरू), दिनांक (अंत), छुट्टी (शुरू), छुट्टी (अंत)
-                              else if (
-                                cIdx === 4 ||
-                                cIdx === 5 ||
-                                cIdx === 6 ||
-                                cIdx === 7
-                              ) {
-                                return (
-                                  <td key={cIdx}>
-                                    <input
-                                      type="date"
-                                      value={cell}
-                                      onChange={(e) =>
-                                        handleReportDataChange(
-                                          rIdx,
-                                          cIdx,
-                                          e.target.value,
-                                        )
-                                      }
-                                    />
-                                  </td>
-                                );
-                              }
-                              // कुल दिन (cIdx === 10) and शेष (cIdx === 11) should be read only as they are auto-calculated
-                              else if (cIdx === 10 || cIdx === 11) {
-                                return (
-                                  <td key={cIdx}>
-                                    <input
-                                      type="text"
-                                      value={cell}
-                                      readOnly
-                                      style={{ backgroundColor: "#e9ecef" }}
-                                    />
-                                  </td>
-                                );
-                              }
-                              // Default Text Input
-                              else {
-                                return (
-                                  <td key={cIdx}>
-                                    <input
-                                      type="text"
-                                      value={cell}
-                                      onChange={(e) =>
-                                        handleReportDataChange(
-                                          rIdx,
-                                          cIdx,
-                                          e.target.value,
-                                        )
-                                      }
-                                    />
-                                  </td>
-                                );
-                              }
-                            })}
-                            <td className="vm-action-col">
-                              <button
-                                type="button"
-                                className="vm-btn-danger"
-                                onClick={() => removeRow(rIdx)}
-                              >
-                                हटाएं
-                              </button>
+                      </thead>
+                      <tbody>
+                        {formData.report_data.length === 0 ? (
+                          <tr>
+                            <td
+                              colSpan={TABLE_HEADERS.length + 1}
+                              className="vm-empty-row"
+                            >
+                              कृपया डेटा जोड़ने के लिए "पंक्ति जोड़ें" पर क्लिक
+                              करें
                             </td>
                           </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
+                        ) : (
+                          formData.report_data.map((row, rIdx) => (
+                            <tr key={rIdx}>
+                              {row.map((cell, cIdx) => {
+                                if (cIdx === 0) {
+                                  return (
+                                    <td key={cIdx}>
+                                      <input
+                                        type="text"
+                                        value={cell}
+                                        readOnly
+                                        style={{
+                                          backgroundColor: "#f8f9fa",
+                                          fontWeight: "bold",
+                                        }}
+                                      />
+                                    </td>
+                                  );
+                                } else if (
+                                  cIdx === 4 ||
+                                  cIdx === 5 ||
+                                  cIdx === 6 ||
+                                  cIdx === 7
+                                ) {
+                                  return (
+                                    <td key={cIdx}>
+                                      <input
+                                        type="date"
+                                        value={cell}
+                                        onChange={(e) =>
+                                          handleReportDataChange(
+                                            rIdx,
+                                            cIdx,
+                                            e.target.value,
+                                          )
+                                        }
+                                      />
+                                    </td>
+                                  );
+                                } else if (cIdx === 10 || cIdx === 11) {
+                                  return (
+                                    <td key={cIdx}>
+                                      <input
+                                        type="text"
+                                        value={cell}
+                                        readOnly
+                                        style={{ backgroundColor: "#e9ecef" }}
+                                      />
+                                    </td>
+                                  );
+                                } else {
+                                  return (
+                                    <td key={cIdx}>
+                                      <input
+                                        type="text"
+                                        value={cell}
+                                        onChange={(e) =>
+                                          handleReportDataChange(
+                                            rIdx,
+                                            cIdx,
+                                            e.target.value,
+                                          )
+                                        }
+                                      />
+                                    </td>
+                                  );
+                                }
+                              })}
+                              <td className="vm-action-col">
+                                <button
+                                  type="button"
+                                  className="vm-btn-danger"
+                                  onClick={() => removeRow(rIdx)}
+                                >
+                                  हटाएं
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-              </div>
+              </form>
+            </div>
 
-              <div className="vm-form-actions">
-                <button
-                  type="button"
-                  className="vm-btn vm-btn-cancel"
-                  onClick={closeAddModal}
-                >
-                  रद्द करें
-                </button>
-                <button
-                  type="submit"
-                  className="vm-btn vm-btn-primary"
-                  disabled={isLoading}
-                >
-                  {isLoading
-                    ? "सहेजा जा रहा है..."
-                    : "रिपोर्ट सहेजें (Save Report)"}
-                </button>
-              </div>
-            </form>
+            <div className="vm-form-actions">
+              <button
+                type="button"
+                className="vm-btn vm-btn-cancel"
+                onClick={closeAddModal}
+              >
+                रद्द करें
+              </button>
+              <button
+                type="submit"
+                form="vm-add-report-form"
+                className="vm-btn vm-btn-primary"
+                disabled={isLoading}
+              >
+                {isLoading
+                  ? "सहेजा जा रहा है..."
+                  : "रिपोर्ट सहेजें (Save Report)"}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1264,8 +1275,13 @@ function VetanMang() {
 
       {/* Preview Modal */}
       {showPreviewModal && previewReport && (
-        <div className="vm-modal-overlay">
-          <div className="vm-modal">
+        <div
+          className="vm-modal-overlay"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closePreviewModal();
+          }}
+        >
+          <div className="vm-modal" onClick={(e) => e.stopPropagation()}>
             <div className="vm-modal-header">
               <h2>रिपोर्ट प्रिव्यू - {previewReport.center_name}</h2>
               <button
@@ -1276,72 +1292,77 @@ function VetanMang() {
                 ×
               </button>
             </div>
-            <div className="vm-preview-content">
-              <div className="vm-preview-header">
-                <h3>वेतन मांग पत्र एवं उपस्थिति सूचना</h3>
-                <p className="vm-preview-subject">{previewReport.subject}</p>
-              </div>
-              <div className="vm-preview-meta">
-                <div className="vm-preview-meta-row">
-                  <span>
-                    <strong>केंद्र:</strong> {previewReport.center_name}
-                  </span>
-                  <span>
-                    <strong>माह:</strong> {previewReport.month}
-                  </span>
+
+            <div className="vm-modal-scroll-body">
+              <div className="vm-preview-content">
+                <div className="vm-preview-header">
+                  <h3>वेतन मांग पत्र एवं उपस्थिति सूचना</h3>
+                  <p className="vm-preview-subject">{previewReport.subject}</p>
                 </div>
-                <div className="vm-preview-meta-row">
-                  <span>
-                    <strong>वित्तीय वर्ष:</strong>{" "}
-                    {previewReport.financial_year}
-                  </span>
-                  <span>
-                    <strong>पत्र संख्या:</strong> {previewReport.letter_number}
-                  </span>
+                <div className="vm-preview-meta">
+                  <div className="vm-preview-meta-row">
+                    <span>
+                      <strong>केंद्र:</strong> {previewReport.center_name}
+                    </span>
+                    <span>
+                      <strong>माह:</strong> {previewReport.month}
+                    </span>
+                  </div>
+                  <div className="vm-preview-meta-row">
+                    <span>
+                      <strong>वित्तीय वर्ष:</strong>{" "}
+                      {previewReport.financial_year}
+                    </span>
+                    <span>
+                      <strong>पत्र संख्या:</strong> {previewReport.letter_number}
+                    </span>
+                  </div>
+                  <div className="vm-preview-meta-row">
+                    <span>
+                      <strong>रिपोर्ट दिनांक:</strong>{" "}
+                      {previewReport.report_date}
+                    </span>
+                  </div>
                 </div>
-                <div className="vm-preview-meta-row">
-                  <span>
-                    <strong>रिपोर्ट दिनांक:</strong> {previewReport.report_date}
-                  </span>
-                </div>
-              </div>
-              <div className="vm-preview-table-wrapper">
-                <table className="vm-preview-table">
-                  <colgroup>
-                    <col style={{ width: "3%" }} />
-                    <col style={{ width: "7%" }} />
-                    <col style={{ width: "7%" }} />
-                    <col style={{ width: "4%" }} />
-                    <col style={{ width: "6%" }} />
-                    <col style={{ width: "6%" }} />
-                    <col style={{ width: "6%" }} />
-                    <col style={{ width: "6%" }} />
-                    <col style={{ width: "5%" }} />
-                    <col style={{ width: "5%" }} />
-                    <col style={{ width: "4%" }} />
-                    <col style={{ width: "4%" }} />
-                    <col style={{ width: "7%" }} />
-                    <col style={{ width: "30%" }} />
-                  </colgroup>
-                  <thead>
-                    <tr>
-                      {TABLE_HEADERS.map((header, idx) => (
-                        <th key={idx}>{header}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {previewReport.report_data.map((row, rIdx) => (
-                      <tr key={rIdx}>
-                        {row.map((cell, cIdx) => (
-                          <td key={cIdx}>{cell}</td>
+                <div className="vm-preview-table-wrapper">
+                  <table className="vm-preview-table">
+                    <colgroup>
+                      <col style={{ width: "3%" }} />
+                      <col style={{ width: "7%" }} />
+                      <col style={{ width: "7%" }} />
+                      <col style={{ width: "4%" }} />
+                      <col style={{ width: "6%" }} />
+                      <col style={{ width: "6%" }} />
+                      <col style={{ width: "6%" }} />
+                      <col style={{ width: "6%" }} />
+                      <col style={{ width: "5%" }} />
+                      <col style={{ width: "5%" }} />
+                      <col style={{ width: "4%" }} />
+                      <col style={{ width: "4%" }} />
+                      <col style={{ width: "7%" }} />
+                      <col style={{ width: "30%" }} />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        {TABLE_HEADERS.map((header, idx) => (
+                          <th key={idx}>{header}</th>
                         ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {previewReport.report_data.map((row, rIdx) => (
+                        <tr key={rIdx}>
+                          {row.map((cell, cIdx) => (
+                            <td key={cIdx}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
+
             <div className="vm-form-actions">
               <button
                 type="button"

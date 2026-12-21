@@ -12,6 +12,12 @@
   --light-gray: #ecf0f1;
 }
 
+/* Lock background page scroll while modal is open */
+body.vm-modal-open {
+  overflow: hidden !important;
+  touch-action: none;
+}
+
 .vm-container {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   background-color: var(--bg-color);
@@ -269,37 +275,50 @@
   margin: 0;
 }
 
-/* Modal */
-.vm-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  margin-top: 165px;
-  background: rgba(15, 23, 42, 0.55);
+/* Modal Base Layout (No top/bottom overlap, fixed header/footer, scrollable body) */
+.vm-modal-overlay,
+.vm-add-report-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2000 !important;
+  margin-top: 0 !important;
+  padding: 88px 16px 24px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  background: rgba(15, 23, 42, 0.58) !important;
+  box-sizing: border-box !important;
 }
 
-.vm-modal {
-  width: 100%;
-  padding: 14px;
-  max-width: 1100px;
-  max-height: calc(100vh - 40px);
-  overflow: auto;
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 25px 70px rgba(15, 23, 42, 0.25);
+.vm-modal,
+.vm-add-report-modal {
+  width: min(1200px, 100%) !important;
+  max-width: 1200px !important;
+  max-height: calc(100vh - 112px) !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  box-shadow: 0 25px 70px rgba(15, 23, 42, 0.28) !important;
+  box-sizing: border-box !important;
 }
 
 .vm-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border-color);
+  flex: 0 0 auto !important;
+  min-height: 56px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 12px 18px !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  box-sizing: border-box !important;
 }
 
 .vm-modal-header h2 {
@@ -317,10 +336,107 @@
   width: 34px;
   height: 34px;
   border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .vm-modal-close:hover {
   background: #f1f5f9;
+}
+
+/* Dedicated scrollable body inside modals */
+.vm-modal-scroll-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 14px 18px !important;
+  box-sizing: border-box !important;
+}
+
+.vm-add-report-modal .vm-modal-scroll-body > form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  min-height: 100% !important;
+}
+
+.vm-add-report-modal .vm-grid-2 {
+  flex: 0 0 auto !important;
+  margin-bottom: 4px !important;
+}
+
+.vm-add-report-modal .vm-table-container {
+  flex: 0 0 auto !important;
+  margin-top: 4px !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.vm-add-report-modal .vm-table-scroll {
+  width: 100% !important;
+  max-height: 300px !important;
+  overflow-x: auto !important;
+  overflow-y: auto !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 4px !important;
+  position: relative !important;
+  box-sizing: border-box !important;
+  scrollbar-width: auto !important;
+}
+
+.vm-add-report-modal .vm-data-table {
+  width: max-content !important;
+  min-width: 1800px !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  margin: 0 !important;
+}
+
+.vm-add-report-modal .vm-data-table thead th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 5 !important;
+  background-color: var(--primary-color) !important;
+}
+
+.vm-add-report-modal .vm-data-table th,
+.vm-add-report-modal .vm-data-table td {
+  box-sizing: border-box !important;
+  padding: 10px !important;
+  vertical-align: middle !important;
+}
+
+.vm-add-report-modal .vm-data-table input {
+  display: block !important;
+  width: 100% !important;
+  min-width: 80px !important;
+  box-sizing: border-box !important;
+}
+
+/* Sticky / non-overlapping modal footer */
+.vm-modal .vm-form-actions,
+.vm-add-report-modal .vm-form-actions {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-top: 0 !important;
+  padding: 12px 18px !important;
+  border-top: 1px solid var(--border-color) !important;
+  background: #ffffff !important;
+  box-sizing: border-box !important;
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+.vm-add-report-modal .vm-form-actions .vm-btn {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
 }
 
 .vm-btn-cancel {
@@ -359,7 +475,7 @@
   padding: 20px;
   margin-bottom: 20px;
   background: #fff;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .vm-report-header {
@@ -398,7 +514,6 @@
   padding: 40px;
   font-size: 1.1rem;
 }
-/* Add these to your existing vetan.css */
 
 /* Required field asterisk */
 .vm-required {
@@ -438,6 +553,8 @@
   align-items: center;
   margin-bottom: 15px;
   padding: 10px 0;
+  flex: 0 0 auto;
+  min-height: 48px;
 }
 
 .vm-table-header-bar h3 {
@@ -448,6 +565,7 @@
 
 .vm-table-header-bar .vm-btn-secondary {
   margin-bottom: 0;
+  flex: 0 0 auto;
 }
 
 /* Action column fixed width */
@@ -455,82 +573,10 @@
   min-width: 90px;
   text-align: center;
 }
-/* Responsive Design */
-@media (max-width: 768px) {
-  .vm-grid-2 {
-    grid-template-columns: 1fr;
-  }
-  .vm-full-width {
-    grid-column: span 1;
-  }
-  .vm-section-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 15px;
-  }
-  .vm-report-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-}
-/* ============================================
-   Preview Modal Table - Column Width Fix
-   ============================================ */
-.vm-preview-table-wrapper {
-  overflow-x: auto;
-  max-width: 100%;
-}
 
-.vm-preview-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-  font-size: 12px;
-}
-
-.vm-preview-table th,
-.vm-preview-table td {
-  border: 1px solid #333;
-  padding: 6px 8px;
-  text-align: left;
-  vertical-align: top;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  word-break: break-word;
-  white-space: normal;
-  line-height: 1.3;
-}
-
-.vm-preview-table th {
-  background-color: #000 !important;
-  color: #fff !important;
-  font-weight: 700;
-  text-align: center;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-}
-
-.vm-preview-table tr:nth-child(even) td {
-  background-color: #f5f5f5;
-}
-
-/* Last column - टिप्पणी / कार्य विवरण - widest */
-.vm-preview-table th:last-child,
-.vm-preview-table td:last-child {
-  min-width: 200px;
-  word-break: break-word !important;
-  white-space: normal !important;
-}
-
-/* First column - क्र. - centered */
-.vm-preview-table th:first-child,
-.vm-preview-table td:first-child {
-  text-align: center;
-}
 /* Preview Modal */
 .vm-preview-content {
-  padding: 20px;
+  padding: 8px 4px;
 }
 
 .vm-preview-header {
@@ -552,7 +598,6 @@
   font-size: 1rem;
 }
 
-
 .vm-preview-meta {
   margin-bottom: 20px;
   padding: 15px;
@@ -573,32 +618,64 @@
 }
 
 .vm-preview-table-wrapper {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  overflow-y: visible;
   border: 1px solid var(--border-color);
   border-radius: 4px;
 }
 
 .vm-preview-table {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
+  min-width: 1050px;
+  table-layout: fixed !important;
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+  font-size: 12px;
 }
 
 .vm-preview-table th,
 .vm-preview-table td {
-  border: 1px solid var(--border-color);
-  padding: 10px;
-  text-align: left;
+  border: 1px solid #333;
+  padding: 6px 8px;
+  height: auto !important;
+  min-height: 0 !important;
+  vertical-align: middle !important;
+  box-sizing: border-box;
+  line-height: 1.25 !important;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: normal;
 }
 
 .vm-preview-table th {
-  background-color: var(--primary-color);
-  color: white;
-  font-weight: 600;
+  background-color: #000 !important;
+  color: #fff !important;
+  font-weight: 700;
+  text-align: center !important;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
-.vm-preview-table tbody tr:nth-child(even) {
-  background-color: #f8f9f9;
+.vm-preview-table td {
+  text-align: center !important;
+}
+
+.vm-preview-table tr:nth-child(even) td {
+  background-color: #f5f5f5;
+}
+
+.vm-preview-table th:last-child,
+.vm-preview-table td:last-child {
+  min-width: 200px;
+  text-align: left !important;
+}
+
+.vm-preview-table th:first-child,
+.vm-preview-table td:first-child {
+  text-align: center !important;
 }
 
 /* Print Styles */
@@ -620,93 +697,25 @@
   .vm-preview-header {
     border-bottom: 2px solid #000;
   }
-  .vm-preview-table {
-    font-size: 10px;
-  }
-  .vm-preview-table th,
-  .vm-preview-table td {
-    padding: 6px;
-  }
-}
-
-/* ============================================================
-   FINAL PRINT/PREVIEW TABLE ALIGNMENT FIX
-   Based on the supplied "vetan mang-1.docx" structure.
-   ============================================================ */
-
-/* Keep the in-app table aligned with the 14-column structure. */
-.vm-preview-table-wrapper {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: visible;
-}
-
-.vm-preview-table {
-  width: 100%;
-  min-width: 1050px;
-  table-layout: fixed !important;
-  border-collapse: collapse !important;
-  border-spacing: 0 !important;
-}
-
-.vm-preview-table th,
-.vm-preview-table td {
-  height: auto !important;
-  min-height: 0 !important;
-  vertical-align: middle !important;
-  box-sizing: border-box;
-  line-height: 1.2 !important;
-}
-
-.vm-preview-table th {
-  text-align: center !important;
-  white-space: normal !important;
-  word-break: normal !important;
-  overflow-wrap: anywhere;
-}
-
-.vm-preview-table td {
-  text-align: center !important;
-  white-space: normal !important;
-  word-break: normal !important;
-  overflow-wrap: anywhere;
-}
-
-.vm-preview-table td:last-child,
-.vm-preview-table th:last-child {
-  text-align: left !important;
-}
-
-/*
-  The print CSS below intentionally does NOT use height: 100%,
-  flex/table-cell stretching, or forced page breaks. Those are the
-  common causes of the very tall header/data rows seen in Chrome
-  Print Preview.
-*/
-@media print {
   .vm-preview-table-wrapper {
     overflow: visible !important;
     width: 100% !important;
   }
-
   .vm-preview-table {
     width: 100% !important;
     min-width: 0 !important;
+    font-size: 10px;
     table-layout: fixed !important;
     border-collapse: collapse !important;
     page-break-inside: auto !important;
     break-inside: auto !important;
   }
-
   .vm-preview-table thead {
     display: table-header-group !important;
   }
-
   .vm-preview-table tbody {
     display: table-row-group !important;
   }
-
   .vm-preview-table tr {
     display: table-row !important;
     height: auto !important;
@@ -715,191 +724,65 @@
     break-inside: avoid !important;
     page-break-after: auto !important;
   }
-
   .vm-preview-table th,
   .vm-preview-table td {
     display: table-cell !important;
+    padding: 3px 4px !important;
     height: auto !important;
     min-height: 0 !important;
-    padding: 3px 4px !important;
     line-height: 1.15 !important;
     vertical-align: middle !important;
   }
 }
 
-
-/* ============================================================
-   ADD NEW REPORT MODAL - TABLE VIEW / SCROLL FIX ONLY
-   This section is intentionally scoped to .vm-add-report-modal.
-   No API, form, calculation, preview or other page logic is changed.
-   ============================================================ */
-
-.vm-add-report-overlay {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 1000 !important;
-  margin-top: 0 !important;
-  padding: 16px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  overflow: hidden !important;
-  box-sizing: border-box !important;
-}
-
-.vm-add-report-modal {
-  width: min(1200px, 100%) !important;
-  height: min(94vh, 900px) !important;
-  max-width: 1200px !important;
-  max-height: 94vh !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  box-sizing: border-box !important;
-}
-
-.vm-add-report-modal .vm-modal-header {
-  flex: 0 0 auto !important;
-  min-height: 58px !important;
-  box-sizing: border-box !important;
-  padding: 12px 18px !important;
-}
-
-.vm-add-report-modal > .vm-alert {
-  flex: 0 0 auto !important;
-  margin: 12px 18px 0 !important;
-}
-
-.vm-add-report-modal > form {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  padding: 14px 18px 16px !important;
-  box-sizing: border-box !important;
-}
-
-.vm-add-report-modal .vm-grid-2 {
-  flex: 0 0 auto !important;
-  margin-bottom: 8px !important;
-}
-
-.vm-add-report-modal .vm-table-container {
-  flex: 1 1 auto !important;
-  min-height: 180px !important;
-  margin-top: 8px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-}
-
-.vm-add-report-modal .vm-table-header-bar {
-  flex: 0 0 auto !important;
-  margin-bottom: 10px !important;
-  padding: 4px 0 !important;
-  min-height: 48px !important;
-}
-
-.vm-add-report-modal .vm-table-header-bar h3 {
-  margin: 0 !important;
-}
-
-.vm-add-report-modal .vm-table-header-bar .vm-btn-secondary {
-  flex: 0 0 auto !important;
-  margin: 0 !important;
-}
-
-.vm-add-report-modal .vm-table-scroll {
-  flex: 1 1 auto !important;
-  min-height: 120px !important;
-  max-height: none !important;
-  width: 100% !important;
-  overflow-x: auto !important;
-  overflow-y: auto !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: 4px !important;
-  position: relative !important;
-  box-sizing: border-box !important;
-  scrollbar-width: auto !important;
-}
-
-.vm-add-report-modal .vm-data-table {
-  width: max-content !important;
-  min-width: 1800px !important;
-  border-collapse: separate !important;
-  border-spacing: 0 !important;
-  margin: 0 !important;
-}
-
-.vm-add-report-modal .vm-data-table thead th {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 5 !important;
-  background-color: var(--primary-color) !important;
-}
-
-.vm-add-report-modal .vm-data-table th,
-.vm-add-report-modal .vm-data-table td {
-  box-sizing: border-box !important;
-  padding: 10px !important;
-  vertical-align: middle !important;
-}
-
-.vm-add-report-modal .vm-data-table input {
-  display: block !important;
-  width: 100% !important;
-  min-width: 80px !important;
-  box-sizing: border-box !important;
-}
-
-.vm-add-report-modal .vm-form-actions {
-  flex: 0 0 auto !important;
-  display: flex !important;
-  justify-content: flex-end !important;
-  align-items: center !important;
-  gap: 12px !important;
-  margin-top: 12px !important;
-  padding-top: 12px !important;
-  border-top: 1px solid var(--border-color) !important;
-  background: #fff !important;
-  position: relative !important;
-  z-index: 10 !important;
-}
-
-.vm-add-report-modal .vm-form-actions .vm-btn {
-  flex: 0 0 auto !important;
-  white-space: nowrap !important;
-}
-
+/* Responsive Design */
 @media (max-width: 768px) {
+  .vm-modal-overlay,
   .vm-add-report-overlay {
-    padding: 8px !important;
+    padding: 76px 8px 12px 8px !important;
   }
 
+  .vm-modal,
   .vm-add-report-modal {
     width: 100% !important;
-    height: 96vh !important;
-    max-height: 96vh !important;
+    max-height: calc(100vh - 88px) !important;
     border-radius: 8px !important;
   }
 
-  .vm-add-report-modal > form {
-    padding: 10px !important;
+  .vm-modal-scroll-body {
+    padding: 10px 12px !important;
   }
 
-  .vm-add-report-modal .vm-table-header-bar {
-    align-items: flex-start !important;
-    gap: 8px !important;
+  .vm-add-report-modal .vm-table-scroll {
+    max-height: 220px !important;
   }
 
-  .vm-add-report-modal .vm-table-header-bar h3 {
-    font-size: 1rem !important;
+  .vm-grid-2 {
+    grid-template-columns: 1fr;
   }
 
-  .vm-add-report-modal .vm-form-actions {
-    gap: 8px !important;
+  .vm-full-width {
+    grid-column: span 1;
+  }
+
+  .vm-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .vm-report-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .vm-table-header-bar {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .vm-table-header-bar h3 {
+    font-size: 1rem;
   }
 }
