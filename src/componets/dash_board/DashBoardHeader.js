@@ -45,7 +45,9 @@ function DashBoardHeader() {
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="me-auto">
             {/* Use as={NavLink} to let React Router handle active states and routing */}
-          
+           <Nav.Link as={NavLink} to="/UdyanGhatakVivran">
+             udyan Ghatak Viuran
+            </Nav.Link>
 
             <Nav.Link as={NavLink} to="/TrainingRegistration">
               प्रशिक्षण पंजीकरण

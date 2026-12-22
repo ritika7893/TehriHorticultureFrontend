@@ -64,6 +64,7 @@ import KisanAavedan from "./componets/kishanavedan/KisanAvedan";
 import DragfruitsAndKiwi from "./componets/kishanavedan/DragfruitsAndKiwi";
 import KiwiFruits from "./componets/kishanavedan/KiwiFruits";
 import CenterTrainingRegistration from "./componets/center_dashboard/CenterTrainingRegistration";
+import UdyanGhatakVivran from "./componets/dash_board/Udya_Ghatak_Vivran/UdyanGhatakVivran";
 
 
 // Navbar wrapper component that uses useAuth (must be inside AuthProvider)
@@ -94,7 +95,8 @@ function NavbarWrapper() {
     "/KisanAvedan",
     "/DragfruitsAndKiwi",
     "/KiwiFruits",
-    "/CenterTrainingRegistration"
+    "/CenterTrainingRegistration",
+    "/UdyanGhatakVivran"
   ]);
   const hiddenPaths = new Set([
     "/Dashboard",
@@ -130,7 +132,8 @@ function NavbarWrapper() {
     "/KisanAvedan",
     "/DragfruitsAndKiwi",
     "/KiwiFruits",
-    "/CenterTrainingRegistration"
+    "/CenterTrainingRegistration",
+    "/UdyanGhatakVivran"
     
   ]);
 
@@ -262,6 +265,15 @@ function AppContent() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/UdyanGhatakVivran"
+          element={
+            <ProtectedRoute allowedLoginTypes={["admin"]}>
+              <UdyanGhatakVivran />
+            </ProtectedRoute>
+          }
+        />
+        
         <Route
           path="/AdminMonthAttendance"
           element={
