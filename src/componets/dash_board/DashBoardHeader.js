@@ -46,7 +46,7 @@ function DashBoardHeader() {
           <Nav className="me-auto">
             {/* Use as={NavLink} to let React Router handle active states and routing */}
            <Nav.Link as={NavLink} to="/UdyanGhatakVivran">
-             udyan Ghatak Viuran
+            सभी योजनाएँ एवं घटक
             </Nav.Link>
 
             <Nav.Link as={NavLink} to="/TrainingRegistration">

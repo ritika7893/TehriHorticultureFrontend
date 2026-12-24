@@ -1,7 +1,21 @@
+/* Udyan Ghatak Vivran */
 .ugv-container {
+  width: 100%;
+  max-width: 100%;
   padding: 20px;
-  font-family: sans-serif;
   margin-top: 60px;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.ugv-container * { box-sizing: border-box; }
+
+.ugv-input:disabled,
+.ugv-input[readonly] {
+  background-color: #e9ecef;
+  color: #6c757d;
+  cursor: not-allowed;
+  opacity: 1;
 }
 
 .ugv-header {
@@ -12,47 +26,41 @@
   gap: 12px;
   flex-wrap: wrap;
 }
-.ugv-header h2{
-    font-size: 22px;
-    color: #0a1d45;
-    font-weight: 600;
-}
+
+.ugv-header h2,
 .ugv-title {
   margin: 0;
+  color: #0a1d45;
+  font-size: 22px;
+  font-weight: 600;
 }
 
-.ugv-actions {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
+.ugv-actions,
 .ugv-row-actions {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
 .ugv-btn-secondary {
   padding: 6px 12px;
-  background-color: #f3f4f6;
+  background: #f3f4f6;
   color: #111827;
   border: 1px solid #d1d5db;
   border-radius: 4px;
   cursor: pointer;
 }
-
-.ugv-btn-secondary:hover {
-  background-color: #e5e7eb;
-}
+.ugv-btn-secondary:hover { background: #e5e7eb; }
 
 .ugv-error {
   padding: 10px 12px;
   margin-bottom: 14px;
-  background-color: #fef2f2;
+  background: #fef2f2;
   color: #b91c1c;
   border: 1px solid #fecaca;
   border-radius: 6px;
+  overflow-wrap: anywhere;
 }
 
 .ugv-section-divider {
@@ -64,56 +72,72 @@
 .ugv-table-wrapper {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 6px;
 }
 
 .ugv-table.table {
+  width: 100%;
+  min-width: 900px;
   margin-bottom: 0;
   vertical-align: middle;
 }
 
 .ugv-table thead th {
-  background-color: #1b3878;
-  color: #111827;
+  background: #1b3878;
+  color: #fff;
   white-space: nowrap;
   font-size: 12px;
-  color: #fff;
-}
-.ugv-table thead th td{
-    font-size: 10px;
-}
-.ugv-cell-center {
-  text-align: center;
+  vertical-align: middle;
 }
 
-.ugv-cell-right {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.ugv-form-group {
-  margin-bottom: 8px;
-}
-
-.ugv-form-group-last {
-  margin-bottom: 8px;
-}
+.ugv-table tbody td { vertical-align: middle; }
+.ugv-cell-center { text-align: center; }
+.ugv-cell-right { text-align: right; font-variant-numeric: tabular-nums; }
+.ugv-form-group, .ugv-form-group-last { margin-bottom: 8px; min-width: 0; }
 
 .ugv-label {
   display: block;
-  margin-bottom: 4px;
-  font-weight: 500;
+  margin-bottom: 5px;
+  color: #263449;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .ugv-input {
+  display: block;
   width: 100%;
-  padding: 8px;
-  background-color: #ffffff;
+  min-height: 40px;
+  padding: 8px 10px;
+  background: #fff;
   border: 1px solid #d1d5db;
-  border-radius: 4px;
+  border-radius: 5px;
   box-sizing: border-box;
+  font-size: 14px;
 }
 
 .ugv-input:focus {
   outline: none;
   border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.ugv-input:disabled { background: #e9ecef; }
+
+@media (max-width: 768px) {
+  .ugv-container { padding: 12px; margin-top: 24px; }
+  .ugv-header { align-items: flex-start; }
+  .ugv-header h2, .ugv-title { font-size: 19px; }
+  .ugv-actions { width: 100%; }
+  .ugv-actions .btn { flex: 1 1 auto; }
+  .ugv-filter-bar { padding: 12px !important; }
+  .ugv-table.table { min-width: 850px; }
+}
+
+@media (max-width: 480px) {
+  .ugv-container { padding: 8px; }
+  .ugv-actions .btn { width: 100%; }
+  .ugv-row-actions .btn { flex: 1 1 auto; }
+  .modal-dialog { margin: 8px; }
+  .modal-body { padding: 14px; }
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import Table from "react-bootstrap/Table";
@@ -10,14 +10,27 @@ const SCHEME_API_URL =
 const COMPONENT_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/component-physical-financial/";
 
+const SCHEME_COMPONENTS_API_URL =
+  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/scheme-components/";
+
 const SCHEME_TYPE_OPTIONS = [
   "Center Type",
   "District Type",
   "State Type",
-  "Central",
 ];
 
 const CUSTOM_OPTION_VALUE = "__CUSTOM__";
+
+const DISABLED_INPUT_STYLE = {
+  backgroundColor: "#e9ecef",
+  color: "#6c757d",
+  cursor: "not-allowed",
+};
+
+const INITIAL_TABLE_FILTERS = {
+  schemeType: "",
+  financialYear: "",
+};
 
 const INITIAL_SCHEME_FORM = {
   id: null,
@@ -29,7 +42,7 @@ const INITIAL_SCHEME_FORM = {
 const INITIAL_COMPONENT_FORM = {
   id: null,
   scheme_name: "",
-  scheme_type: "Central",
+  scheme_type: "",
   financial_year: "2026-27",
   component: "",
   sub_component: "",
@@ -39,8 +52,6 @@ const INITIAL_COMPONENT_FORM = {
 };
 
 const INITIAL_CUSTOM_FLAGS = {
-  scheme_name: false,
-  scheme_type: false,
   component: false,
   sub_component: false,
   sub_component_unit: false,
@@ -49,9 +60,11 @@ const INITIAL_CUSTOM_FLAGS = {
 function UdyanGhatakVivran() {
   // Scheme Name state
   const [schemes, setSchemes] = useState([]);
+  const [schemeCatalog, setSchemeCatalog] = useState([]);
   const [selectedSchemeIds, setSelectedSchemeIds] = useState([]);
   const [schemeFormData, setSchemeFormData] = useState(INITIAL_SCHEME_FORM);
   const [showSchemeModal, setShowSchemeModal] = useState(false);
+  const [schemeFilters, setSchemeFilters] = useState(INITIAL_TABLE_FILTERS);
 
   // Component Physical & Financial state
   const [components, setComponents] = useState([]);
@@ -63,6 +76,9 @@ function UdyanGhatakVivran() {
     INITIAL_CUSTOM_FLAGS
   );
   const [showComponentModal, setShowComponentModal] = useState(false);
+  const [componentFilters, setComponentFilters] = useState(
+    INITIAL_TABLE_FILTERS
+  );
 
   // Shared UI state
   const [loading, setLoading] = useState(false);
@@ -97,11 +113,34 @@ function UdyanGhatakVivran() {
     setComponents(Array.isArray(data) ? data : data.data || []);
   };
 
+  // GET: Fetch schemes with their component/sub-component hierarchy.
+  const fetchSchemeCatalog = async () => {
+    const response = await fetch(SCHEME_COMPONENTS_API_URL, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(
+        `Scheme components GET failed (${response.status}): ${errText}`
+      );
+    }
+    const result = await response.json();
+    if (result?.status === false) {
+      throw new Error(result.message || "Unable to fetch scheme components.");
+    }
+    setSchemeCatalog(Array.isArray(result) ? result : result?.data || []);
+  };
+
   const fetchAllData = async () => {
     setLoading(true);
     setError("");
     try {
-      await Promise.all([fetchSchemes(), fetchComponents()]);
+      await Promise.all([
+        fetchSchemes(),
+        fetchComponents(),
+        fetchSchemeCatalog(),
+      ]);
     } catch (err) {
       setError(err.message || "Failed to load data");
     } finally {
@@ -113,37 +152,206 @@ function UdyanGhatakVivran() {
     fetchAllData();
   }, []);
 
-  // Derived dropdown options from API responses
-  const schemeNameOptions = [
-    ...new Set([
-      ...schemes.map((item) => item.scheme_name).filter(Boolean),
-      ...components.map((item) => item.scheme_name).filter(Boolean),
-    ]),
-  ];
+  // Combined list of all known scheme entries across catalog, schemes, and components
+  const allSchemeRecords = useMemo(() => {
+    const combined = [];
+    const seen = new Set();
 
-  const apiSchemeTypes = [
-    ...new Set([
-      ...schemes.map((item) => item.scheme_type).filter(Boolean),
-      ...components.map((item) => item.scheme_type).filter(Boolean),
-    ]),
-  ];
+    const addRecord = (rec) => {
+      if (!rec?.scheme_name) return;
+      const key = `${rec.scheme_name}__${rec.scheme_type || ""}__${
+        rec.financial_year || ""
+      }`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        combined.push(rec);
+      }
+    };
 
-  const componentSchemeTypeOptions =
-    apiSchemeTypes.length > 0 ? apiSchemeTypes : SCHEME_TYPE_OPTIONS;
+    schemeCatalog.forEach(addRecord);
+    schemes.forEach(addRecord);
+    components.forEach(addRecord);
+    return combined;
+  }, [schemeCatalog, schemes, components]);
 
-  const componentOptions = [
-    ...new Set(components.map((item) => item.component).filter(Boolean)),
-  ];
+  // Dropdown options are derived from the scheme-components API hierarchy.
+  const filterSchemeTypeOptions = useMemo(
+    () => [
+      ...new Set([
+        ...SCHEME_TYPE_OPTIONS,
+        ...allSchemeRecords.map((item) => item.scheme_type).filter(Boolean),
+      ]),
+    ],
+    [allSchemeRecords]
+  );
 
-  const subComponentOptions = [
-    ...new Set(components.map((item) => item.sub_component).filter(Boolean)),
-  ];
+  const schemeFinancialYearOptions = useMemo(
+    () => [
+      ...new Set([
+        ...schemes.map((item) => item.financial_year).filter(Boolean),
+        ...schemeCatalog.map((item) => item.financial_year).filter(Boolean),
+      ]),
+    ],
+    [schemes, schemeCatalog]
+  );
 
-  const subComponentUnitOptions = [
-    ...new Set(
-      components.map((item) => item.sub_component_unit).filter(Boolean)
-    ),
-  ];
+  const componentFinancialYearOptions = useMemo(
+    () => [
+      ...new Set(components.map((item) => item.financial_year).filter(Boolean)),
+    ],
+    [components]
+  );
+
+  const schemeNameOptions = useMemo(
+    () => [
+      ...new Set(
+        allSchemeRecords.map((item) => item.scheme_name).filter(Boolean)
+      ),
+    ],
+    [allSchemeRecords]
+  );
+
+  // Helper to find scheme metadata by name
+  const findSchemeDetails = (schemeName) => {
+    if (!schemeName) return null;
+    return (
+      schemeCatalog.find((s) => s.scheme_name === schemeName) ||
+      schemes.find((s) => s.scheme_name === schemeName) ||
+      components.find((c) => c.scheme_name === schemeName) ||
+      null
+    );
+  };
+
+  const selectedSchemeCatalog = useMemo(
+    () =>
+      schemeCatalog.find(
+        (item) => item.scheme_name === componentFormData.scheme_name
+      ) || null,
+    [schemeCatalog, componentFormData.scheme_name]
+  );
+
+  const selectedSchemeComponents = Array.isArray(
+    selectedSchemeCatalog?.components
+  )
+    ? selectedSchemeCatalog.components
+    : [];
+
+  const componentOptions = useMemo(
+    () => [
+      ...new Set(
+        selectedSchemeComponents.map((item) => item.component).filter(Boolean)
+      ),
+    ],
+    [selectedSchemeCatalog]
+  );
+
+  const subComponentOptions = useMemo(
+    () => [
+      ...new Set(
+        selectedSchemeComponents
+          .filter((item) => item.component === componentFormData.component)
+          .map((item) => item.sub_component)
+          .filter(Boolean)
+      ),
+    ],
+    [selectedSchemeCatalog, componentFormData.component]
+  );
+
+  const subComponentUnitOptions = useMemo(
+    () => [
+      ...new Set(
+        selectedSchemeComponents
+          .filter(
+            (item) =>
+              item.component === componentFormData.component &&
+              item.sub_component === componentFormData.sub_component
+          )
+          .map((item) => item.sub_component_unit)
+          .filter(Boolean)
+      ),
+    ],
+    [
+      selectedSchemeCatalog,
+      componentFormData.component,
+      componentFormData.sub_component,
+    ]
+  );
+
+  // Independent filter handlers for Scheme table
+  const handleSchemeFilterChange = (e) => {
+    const { name, value } = e.target;
+    setSchemeFilters((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleResetSchemeFilters = () => {
+    setSchemeFilters(INITIAL_TABLE_FILTERS);
+  };
+
+  // Independent filter handlers for Component table
+  const handleComponentFilterChange = (e) => {
+    const { name, value } = e.target;
+    setComponentFilters((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleResetComponentFilters = () => {
+    setComponentFilters(INITIAL_TABLE_FILTERS);
+  };
+
+  // Filtered Schemes (only uses schemeFilters)
+  const filteredSchemes = useMemo(() => {
+    return schemes.filter((scheme) => {
+      if (
+        schemeFilters.schemeType &&
+        scheme.scheme_type !== schemeFilters.schemeType
+      ) {
+        return false;
+      }
+      if (
+        schemeFilters.financialYear &&
+        scheme.financial_year !== schemeFilters.financialYear
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [schemes, schemeFilters]);
+
+  // Filtered Components (only uses componentFilters)
+  const filteredComponents = useMemo(() => {
+    return components.filter((item) => {
+      if (
+        componentFilters.schemeType &&
+        item.scheme_type !== componentFilters.schemeType
+      ) {
+        return false;
+      }
+      if (
+        componentFilters.financialYear &&
+        item.financial_year !== componentFilters.financialYear
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [components, componentFilters]);
+
+  // Totals for currently filtered component rows
+  const filteredTotals = useMemo(() => {
+    return filteredComponents.reduce(
+      (acc, item) => ({
+        physical: acc.physical + (Number(item.physical) || 0),
+        financial: acc.financial + (Number(item.financial) || 0),
+      }),
+      { physical: 0, financial: 0 }
+    );
+  }, [filteredComponents]);
+
+  const hasActiveSchemeFilters = Object.values(schemeFilters).some(
+    (val) => val !== ""
+  );
+  const hasActiveComponentFilters = Object.values(componentFilters).some(
+    (val) => val !== ""
+  );
 
   // --- Scheme Name Modal & CRUD ---
   const handleShowAddSchemeModal = () => {
@@ -205,12 +413,14 @@ function UdyanGhatakVivran() {
       if (!response.ok) {
         const errText = await response.text();
         throw new Error(
-          `Scheme ${isEditing ? "PUT" : "POST"} failed (${response.status}): ${errText}`
+          `Scheme ${
+            isEditing ? "PUT" : "POST"
+          } failed (${response.status}): ${errText}`
         );
       }
 
       handleCloseSchemeModal();
-      await fetchSchemes();
+      await Promise.all([fetchSchemes(), fetchSchemeCatalog()]);
     } catch (err) {
       setError(err.message || "Failed to save scheme");
     } finally {
@@ -247,7 +457,7 @@ function UdyanGhatakVivran() {
       setSelectedSchemeIds((prev) =>
         prev.filter((id) => !idsToDelete.includes(id))
       );
-      await fetchSchemes();
+      await Promise.all([fetchSchemes(), fetchSchemeCatalog()]);
       window.alert("Schemes deleted successfully");
     } catch (err) {
       setError(err.message || "Failed to delete scheme(s)");
@@ -258,56 +468,34 @@ function UdyanGhatakVivran() {
 
   // --- Component Physical & Financial Modal & CRUD ---
   const handleShowAddComponentModal = () => {
+    const defaultSchemeName = schemeNameOptions[0] || "";
+    const matchedScheme = findSchemeDetails(defaultSchemeName);
     setComponentFormData({
       ...INITIAL_COMPONENT_FORM,
-      scheme_name: schemeNameOptions[0] || "",
-      scheme_type: componentSchemeTypeOptions[0] || "Central",
-      component: componentOptions[0] || "",
-      sub_component: subComponentOptions[0] || "",
-      sub_component_unit: subComponentUnitOptions[0] || "",
+      scheme_name: defaultSchemeName,
+      scheme_type: matchedScheme?.scheme_type || "",
+      financial_year: matchedScheme?.financial_year || "",
     });
-    setCustomComponentFields({
-      scheme_name: schemeNameOptions.length === 0,
-      scheme_type: false,
-      component: componentOptions.length === 0,
-      sub_component: subComponentOptions.length === 0,
-      sub_component_unit: subComponentUnitOptions.length === 0,
-    });
+    setCustomComponentFields(INITIAL_CUSTOM_FLAGS);
     setError("");
     setShowComponentModal(true);
   };
 
   const handleShowEditComponentModal = (item) => {
     const schemeNameVal = item.scheme_name || "";
-    const typeVal = item.scheme_type || "";
-    const compVal = item.component || "";
-    const subCompVal = item.sub_component || "";
-    const unitVal = item.sub_component_unit || "";
-
+    const matchedScheme = findSchemeDetails(schemeNameVal);
     setComponentFormData({
       id: item.id,
       scheme_name: schemeNameVal,
-      scheme_type: typeVal,
-      financial_year: item.financial_year || "2026-27",
-      component: compVal,
-      sub_component: subCompVal,
-      sub_component_unit: unitVal,
+      scheme_type: matchedScheme?.scheme_type || item.scheme_type || "",
+      financial_year: matchedScheme?.financial_year || item.financial_year || "",
+      component: item.component || "",
+      sub_component: item.sub_component || "",
+      sub_component_unit: item.sub_component_unit || "",
       physical: item.physical ?? "",
       financial: item.financial ?? "",
     });
-
-    setCustomComponentFields({
-      scheme_name:
-        Boolean(schemeNameVal) && !schemeNameOptions.includes(schemeNameVal),
-      scheme_type:
-        Boolean(typeVal) && !componentSchemeTypeOptions.includes(typeVal),
-      component: Boolean(compVal) && !componentOptions.includes(compVal),
-      sub_component:
-        Boolean(subCompVal) && !subComponentOptions.includes(subCompVal),
-      sub_component_unit:
-        Boolean(unitVal) && !subComponentUnitOptions.includes(unitVal),
-    });
-
+    setCustomComponentFields(INITIAL_CUSTOM_FLAGS);
     setError("");
     setShowComponentModal(true);
   };
@@ -323,31 +511,38 @@ function UdyanGhatakVivran() {
     setComponentFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleComponentDropdownChange = (fieldName, optionsList, e) => {
-    const selectedValue = e.target.value;
-    if (selectedValue === CUSTOM_OPTION_VALUE) {
-      setCustomComponentFields((prev) => ({ ...prev, [fieldName]: true }));
-      setComponentFormData((prev) => ({
-        ...prev,
-        [fieldName]: optionsList.includes(prev[fieldName])
-          ? ""
-          : prev[fieldName],
-      }));
-    } else {
-      setCustomComponentFields((prev) => ({ ...prev, [fieldName]: false }));
-      setComponentFormData((prev) => ({ ...prev, [fieldName]: selectedValue }));
-    }
-  };
-
-  const handleSwitchBackToDropdown = (fieldName, optionsList) => {
-    const fallbackValue = optionsList.includes(componentFormData[fieldName])
-      ? componentFormData[fieldName]
-      : optionsList[0] || "";
-    setCustomComponentFields((prev) => ({ ...prev, [fieldName]: false }));
+  // Selecting Scheme Name auto-fills Scheme Type & Financial Year and resets dependent fields.
+  const handleComponentSchemeNameChange = (e) => {
+    const selectedSchemeName = e.target.value;
+    const matchedScheme = findSchemeDetails(selectedSchemeName);
     setComponentFormData((prev) => ({
       ...prev,
-      [fieldName]: fallbackValue,
+      scheme_name: selectedSchemeName,
+      scheme_type: matchedScheme?.scheme_type || "",
+      financial_year: matchedScheme?.financial_year || "",
+      component: "",
+      sub_component: "",
+      sub_component_unit: "",
     }));
+  };
+
+  // Keep the dropdown hierarchy: Component -> Sub Component -> Unit.
+  const handleComponentDropdownChange = (fieldName, e) => {
+    const value = e.target.value;
+    setComponentFormData((prev) => {
+      if (fieldName === "component") {
+        return {
+          ...prev,
+          component: value,
+          sub_component: "",
+          sub_component_unit: "",
+        };
+      }
+      if (fieldName === "sub_component") {
+        return { ...prev, sub_component: value, sub_component_unit: "" };
+      }
+      return { ...prev, [fieldName]: value };
+    });
   };
 
   const handleComponentSubmit = async (e) => {
@@ -366,6 +561,10 @@ function UdyanGhatakVivran() {
       financial: Number(componentFormData.financial),
     };
 
+    if (!basePayload.scheme_name) {
+      setError("Please select a Scheme Name.");
+      return;
+    }
     if (!basePayload.component) {
       setError("Please select or enter a Component name.");
       return;
@@ -397,7 +596,9 @@ function UdyanGhatakVivran() {
       if (!response.ok) {
         const errText = await response.text();
         throw new Error(
-          `Component ${isEditing ? "PUT" : "POST"} failed (${response.status}): ${errText}`
+          `Component ${
+            isEditing ? "PUT" : "POST"
+          } failed (${response.status}): ${errText}`
         );
       }
 
@@ -442,7 +643,7 @@ function UdyanGhatakVivran() {
         prev.filter((id) => !idsToDelete.includes(id))
       );
       await fetchComponents();
-      window.alert("Schemes deleted successfully");
+      window.alert("Component records deleted successfully");
     } catch (err) {
       setError(err.message || "Failed to delete component record(s)");
     } finally {
@@ -450,72 +651,58 @@ function UdyanGhatakVivran() {
     }
   };
 
-  const renderSelectOrCustomInput = ({
+  const renderSchemeNameSelect = () => (
+    <div className="ugv-form-group">
+      <label className="ugv-label">Scheme Name</label>
+      <select
+        name="scheme_name"
+        value={componentFormData.scheme_name}
+        onChange={handleComponentSchemeNameChange}
+        required
+        disabled={schemeNameOptions.length === 0}
+        className="ugv-input"
+      >
+        <option value="">Select Scheme</option>
+        {schemeNameOptions.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  const renderHierarchySelect = ({
     label,
     fieldName,
     options,
-    placeholder,
-  }) => {
-    const isCustom = customComponentFields[fieldName];
-    const hasOptions = options.length > 0;
-    const currentVal = componentFormData[fieldName];
-    const selectValue = options.includes(currentVal)
-      ? currentVal
-      : hasOptions
-        ? options[0]
-        : CUSTOM_OPTION_VALUE;
-
-    return (
-      <div className="ugv-form-group">
-        <label className="ugv-label">{label}</label>
-        {isCustom || !hasOptions ? (
-          <div>
-            <input
-              type="text"
-              name={fieldName}
-              value={currentVal}
-              onChange={handleComponentChange}
-              required
-              placeholder={placeholder}
-              className="ugv-input"
-            />
-            {hasOptions && (
-              <button
-                type="button"
-                onClick={() => handleSwitchBackToDropdown(fieldName, options)}
-                className="ugv-btn-secondary mt-1"
-              >
-                Choose from list
-              </button>
-            )}
-          </div>
-        ) : (
-          <select
-            name={fieldName}
-            value={selectValue}
-            onChange={(e) =>
-              handleComponentDropdownChange(fieldName, options, e)
-            }
-            required
-            className="ugv-input"
-          >
-            {options.map((opt) => (
-              <option key={opt} value={opt}>
-                {opt}
-              </option>
-            ))}
-            <option value={CUSTOM_OPTION_VALUE}>+ Enter new {label}</option>
-          </select>
-        )}
-      </div>
-    );
-  };
+    disabled = false,
+  }) => (
+    <div className="ugv-form-group">
+      <label className="ugv-label">{label}</label>
+      <select
+        name={fieldName}
+        value={componentFormData[fieldName] || ""}
+        onChange={(e) => handleComponentDropdownChange(fieldName, e)}
+        required
+        disabled={disabled || options.length === 0}
+        className="ugv-input"
+      >
+        <option value="">Select {label}</option>
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {option}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 
   return (
     <div className="ugv-container">
       {/* Section 1: Scheme Name */}
       <div className="ugv-header">
-        <h2 className="ugv-title">Udyan Ghatak Vivran</h2>
+        <h2 className="ugv-title">सभी योजनाएँ</h2>
 
         <div className="ugv-actions">
           {selectedSchemeIds.length > 0 && (
@@ -534,6 +721,56 @@ function UdyanGhatakVivran() {
         </div>
       </div>
 
+      {/* Scheme Table Filter Bar (Independent) */}
+      <div className="ugv-filter-bar mb-3 p-3 border rounded bg-light">
+        <div className="row g-3 align-items-end">
+          <div className="col-md-5">
+            <label className="ugv-label">Scheme Type</label>
+            <select
+              name="schemeType"
+              value={schemeFilters.schemeType}
+              onChange={handleSchemeFilterChange}
+              className="ugv-input"
+            >
+              <option value="">All Scheme Types</option>
+              {filterSchemeTypeOptions.map((typeOpt) => (
+                <option key={typeOpt} value={typeOpt}>
+                  {typeOpt}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="col-md-5">
+            <label className="ugv-label">Financial Year</label>
+            <select
+              name="financialYear"
+              value={schemeFilters.financialYear}
+              onChange={handleSchemeFilterChange}
+              className="ugv-input"
+            >
+              <option value="">All Financial Years</option>
+              {schemeFinancialYearOptions.map((fyOpt) => (
+                <option key={fyOpt} value={fyOpt}>
+                  {fyOpt}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="col-md-2">
+            <Button
+              variant="outline-secondary"
+              className="w-100"
+              onClick={handleResetSchemeFilters}
+              disabled={!hasActiveSchemeFilters}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+      </div>
+
       {error && <div className="ugv-error">{error}</div>}
 
       {loading ? (
@@ -544,23 +781,21 @@ function UdyanGhatakVivran() {
             <thead>
               <tr>
                 <th>Select</th>
-                <th>ID</th>
                 <th>Scheme Name</th>
                 <th>Scheme Type</th>
                 <th>Financial Year</th>
-                <th>Updated At</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {schemes.length === 0 ? (
+              {filteredSchemes.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="ugv-cell-center">
+                  <td colSpan={5} className="ugv-cell-center">
                     No schemes found.
                   </td>
                 </tr>
               ) : (
-                schemes.map((scheme) => (
+                filteredSchemes.map((scheme) => (
                   <tr key={scheme.id}>
                     <td className="ugv-cell-center">
                       <input
@@ -569,11 +804,9 @@ function UdyanGhatakVivran() {
                         onChange={() => handleToggleSchemeSelect(scheme.id)}
                       />
                     </td>
-                    <td>{scheme.id}</td>
                     <td>{scheme.scheme_name}</td>
                     <td>{scheme.scheme_type}</td>
                     <td>{scheme.financial_year}</td>
-                    <td>{scheme.updated_at || scheme.created_at || "-"}</td>
                     <td>
                       <div className="ugv-row-actions">
                         <Button
@@ -605,7 +838,15 @@ function UdyanGhatakVivran() {
       {/* Section 2: Component Physical & Financial */}
       <div className="ugv-section-divider">
         <div className="ugv-header">
-          <h2 className="ugv-title">Component Physical & Financial</h2>
+          <div>
+            <h2 className="ugv-title">Component Physical & Financial</h2>
+            <small className="text-muted">
+              Showing {filteredComponents.length} of {components.length} records
+              | Total Physical: <strong>{filteredTotals.physical}</strong> |
+              Total Financial:{" "}
+              <strong>{filteredTotals.financial.toLocaleString()}</strong>
+            </small>
+          </div>
 
           <div className="ugv-actions">
             {selectedComponentIds.length > 0 && (
@@ -624,6 +865,56 @@ function UdyanGhatakVivran() {
           </div>
         </div>
 
+        {/* Component Table Filter Bar (Independent) */}
+        <div className="ugv-filter-bar mb-3 p-3 border rounded bg-light">
+          <div className="row g-3 align-items-end">
+            <div className="col-md-5">
+              <label className="ugv-label">Scheme Type</label>
+              <select
+                name="schemeType"
+                value={componentFilters.schemeType}
+                onChange={handleComponentFilterChange}
+                className="ugv-input"
+              >
+                <option value="">All Scheme Types</option>
+                {filterSchemeTypeOptions.map((typeOpt) => (
+                  <option key={typeOpt} value={typeOpt}>
+                    {typeOpt}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="col-md-5">
+              <label className="ugv-label">Financial Year</label>
+              <select
+                name="financialYear"
+                value={componentFilters.financialYear}
+                onChange={handleComponentFilterChange}
+                className="ugv-input"
+              >
+                <option value="">All Financial Years</option>
+                {componentFinancialYearOptions.map((fyOpt) => (
+                  <option key={fyOpt} value={fyOpt}>
+                    {fyOpt}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="col-md-2">
+              <Button
+                variant="outline-secondary"
+                className="w-100"
+                onClick={handleResetComponentFilters}
+                disabled={!hasActiveComponentFilters}
+              >
+                Reset
+              </Button>
+            </div>
+          </div>
+        </div>
+
         {loading ? (
           <p>Loading component details...</p>
         ) : (
@@ -632,7 +923,6 @@ function UdyanGhatakVivran() {
               <thead>
                 <tr>
                   <th>Select</th>
-                  <th>ID</th>
                   <th>Scheme Name</th>
                   <th>Scheme Type</th>
                   <th>Financial Year</th>
@@ -641,19 +931,18 @@ function UdyanGhatakVivran() {
                   <th>Unit</th>
                   <th>Physical</th>
                   <th>Financial</th>
-                  <th>Updated At</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {components.length === 0 ? (
+                {filteredComponents.length === 0 ? (
                   <tr>
-                    <td colSpan={12} className="ugv-cell-center">
+                    <td colSpan={10} className="ugv-cell-center">
                       No component records found.
                     </td>
                   </tr>
                 ) : (
-                  components.map((item) => (
+                  filteredComponents.map((item) => (
                     <tr key={item.id}>
                       <td className="ugv-cell-center">
                         <input
@@ -662,7 +951,6 @@ function UdyanGhatakVivran() {
                           onChange={() => handleToggleComponentSelect(item.id)}
                         />
                       </td>
-                      <td>{item.id}</td>
                       <td>{item.scheme_name}</td>
                       <td>{item.scheme_type}</td>
                       <td>{item.financial_year}</td>
@@ -671,7 +959,6 @@ function UdyanGhatakVivran() {
                       <td>{item.sub_component_unit}</td>
                       <td className="ugv-cell-right">{item.physical}</td>
                       <td className="ugv-cell-right">{item.financial}</td>
-                      <td>{item.updated_at || item.created_at || "-"}</td>
                       <td>
                         <div className="ugv-row-actions">
                           <Button
@@ -769,16 +1056,16 @@ function UdyanGhatakVivran() {
               onClick={handleCloseSchemeModal}
               disabled={submitting}
             >
-              Close
+              Cancel
             </Button>
             <Button variant="primary" type="submit" disabled={submitting}>
-              {submitting ? "Saving..." : "Save Changes"}
+              {submitting ? "Saving..." : "Save Scheme"}
             </Button>
           </Modal.Footer>
         </form>
       </Modal>
 
-      {/* Add / Edit Component Physical & Financial React Bootstrap Modal (6 + 6 Columns) */}
+      {/* Add / Edit Component React Bootstrap Modal */}
       <Modal
         show={showComponentModal}
         onHide={handleCloseComponentModal}
@@ -787,29 +1074,28 @@ function UdyanGhatakVivran() {
         <Modal.Header closeButton>
           <Modal.Title>
             {componentFormData.id !== null
-              ? "Edit Component Physical & Financial"
-              : "Add Component Physical & Financial"}
+              ? "Edit Component Detail"
+              : "Add Component Detail"}
           </Modal.Title>
         </Modal.Header>
         <form onSubmit={handleComponentSubmit}>
           <Modal.Body>
             <div className="row g-3">
-              <div className="col-md-6">
-                {renderSelectOrCustomInput({
-                  label: "Scheme Name",
-                  fieldName: "scheme_name",
-                  options: schemeNameOptions,
-                  placeholder: "Pradhan Mantri Matsya Sampada Yojana",
-                })}
-              </div>
+              <div className="col-md-6">{renderSchemeNameSelect()}</div>
 
               <div className="col-md-6">
-                {renderSelectOrCustomInput({
-                  label: "Scheme Type",
-                  fieldName: "scheme_type",
-                  options: componentSchemeTypeOptions,
-                  placeholder: "Enter Scheme Type (e.g. Central)",
-                })}
+                <div className="ugv-form-group">
+                  <label className="ugv-label">Scheme Type</label>
+                  <input
+                    type="text"
+                    name="scheme_type"
+                    value={componentFormData.scheme_type}
+                    disabled
+                    readOnly
+                    style={DISABLED_INPUT_STYLE}
+                    className="ugv-input"
+                  />
+                </div>
               </div>
 
               <div className="col-md-6">
@@ -821,66 +1107,66 @@ function UdyanGhatakVivran() {
                     value={componentFormData.financial_year}
                     onChange={handleComponentChange}
                     required
-                    placeholder="2026-27"
+                    disabled
+                    readOnly
+                    style={DISABLED_INPUT_STYLE}
                     className="ugv-input"
                   />
                 </div>
               </div>
 
               <div className="col-md-6">
-                {renderSelectOrCustomInput({
+                {renderHierarchySelect({
                   label: "Component",
                   fieldName: "component",
                   options: componentOptions,
-                  placeholder: "Aquaculture Development",
+                  disabled: !componentFormData.scheme_name,
                 })}
               </div>
 
               <div className="col-md-6">
-                {renderSelectOrCustomInput({
+                {renderHierarchySelect({
                   label: "Sub Component",
                   fieldName: "sub_component",
                   options: subComponentOptions,
-                  placeholder: "Fish Seed Production",
+                  disabled: !componentFormData.component,
                 })}
               </div>
 
               <div className="col-md-6">
-                {renderSelectOrCustomInput({
+                {renderHierarchySelect({
                   label: "Sub Component Unit",
                   fieldName: "sub_component_unit",
                   options: subComponentUnitOptions,
-                  placeholder: "Number or Hectare",
+                  disabled: !componentFormData.sub_component,
                 })}
               </div>
 
               <div className="col-md-6">
-                <div className="ugv-form-group-last">
+                <div className="ugv-form-group">
                   <label className="ugv-label">Physical</label>
                   <input
                     type="number"
-                    step="0.01"
+                    step="any"
                     name="physical"
                     value={componentFormData.physical}
                     onChange={handleComponentChange}
                     required
-                    placeholder="150.00"
                     className="ugv-input"
                   />
                 </div>
               </div>
 
               <div className="col-md-6">
-                <div className="ugv-form-group-last">
+                <div className="ugv-form-group">
                   <label className="ugv-label">Financial</label>
                   <input
                     type="number"
-                    step="0.01"
+                    step="any"
                     name="financial"
                     value={componentFormData.financial}
                     onChange={handleComponentChange}
                     required
-                    placeholder="2500000.00"
                     className="ugv-input"
                   />
                 </div>
@@ -893,10 +1179,10 @@ function UdyanGhatakVivran() {
               onClick={handleCloseComponentModal}
               disabled={submitting}
             >
-              Close
+              Cancel
             </Button>
             <Button variant="primary" type="submit" disabled={submitting}>
-              {submitting ? "Saving..." : "Save Changes"}
+              {submitting ? "Saving..." : "Save Component"}
             </Button>
           </Modal.Footer>
         </form>
