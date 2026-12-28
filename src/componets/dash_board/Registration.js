@@ -45,6 +45,8 @@ const FORM_FILTERS_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/billing-form-filters/";
 const CENTERS_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/centers/";
+const SCHEME_COMPONENTS_API_URL =
+  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/scheme-components/";
 
 // Utility function to round numbers to 2 decimal places
 const roundTo2Decimals = (value) => {
@@ -393,6 +395,7 @@ const Registration = () => {
   const [vikasKhandData, setVikasKhandData] = useState(null);
   const [isFetchingVikasKhand, setIsFetchingVikasKhand] = useState(false);
   const [centerOptions, setCenterOptions] = useState([]);
+  const [schemeComponents, setSchemeComponents] = useState([]);
 
   // State for filters
   const [filters, setFilters] = useState({
@@ -460,6 +463,23 @@ const Registration = () => {
   const [isLoadingFilters, setIsLoadingFilters] = useState(false);
   const [editingRowId, setEditingRowId] = useState(null);
   const [editingValues, setEditingValues] = useState({});
+
+  const selectedSchemeData = schemeComponents.find(
+    (scheme) => scheme.scheme_name === formData.scheme_name,
+  );
+  const schemeNames = schemeComponents.map((scheme) => scheme.scheme_name);
+  const componentNames = [
+    ...new Set((selectedSchemeData?.components || []).map((item) => item.component)),
+  ];
+  const selectedComponentData = (selectedSchemeData?.components || []).filter(
+    (item) => item.component === formData.investment_name,
+  );
+  const subComponentNames = [
+    ...new Set(selectedComponentData.map((item) => item.sub_component)),
+  ];
+  const unitNames = [
+    ...new Set(selectedComponentData.map((item) => item.sub_component_unit).filter(Boolean)),
+  ];
 
   // State for multi-select delete
   const [selectedItems, setSelectedItems] = useState([]);
@@ -853,6 +873,15 @@ const Registration = () => {
 
   // Fetch data on component mount and set default financial year filters
   useEffect(() => {
+    axios
+      .get(SCHEME_COMPONENTS_API_URL)
+      .then((response) => {
+        if (response.data?.status && Array.isArray(response.data.data)) {
+          setSchemeComponents(response.data.data);
+        }
+      })
+      .catch((error) => console.error("Error fetching scheme components:", error));
+
     const financialYearDates = getFinancialYearDates();
     setFilters({
       center_name: [],
@@ -2524,7 +2553,15 @@ const Registration = () => {
         if (name === "investment_name" && value) {
           updatedFormData.sub_investment_name = "";
           updatedFormData.unit = "";
-          fetchFormFilters(value);
+        } else if (name === "scheme_name") {
+          updatedFormData.investment_name = "";
+          updatedFormData.sub_investment_name = "";
+          updatedFormData.unit = "";
+        } else if (name === "sub_investment_name" && value) {
+          const selectedSubComponent = selectedComponentData.find(
+            (item) => item.sub_component === value,
+          );
+          updatedFormData.unit = selectedSubComponent?.sub_component_unit || "";
         } else if (
           name === "sub_investment_name" &&
           value &&
@@ -2536,13 +2573,15 @@ const Registration = () => {
         if (name === "center_name") {
           if (value) {
             fetchVikasKhandData(value);
-            updatedFormData.investment_name = "भवन निर्माण";
-            updatedFormData.sub_investment_name = "नया भवन";
-            updatedFormData.unit = "बैग";
+            const firstScheme = schemeComponents[0];
+            const firstComponent = firstScheme?.components?.[0];
+            updatedFormData.scheme_name = firstScheme?.scheme_name || "";
+            updatedFormData.investment_name = firstComponent?.component || "";
+            updatedFormData.sub_investment_name = firstComponent?.sub_component || "";
+            updatedFormData.unit = firstComponent?.sub_component_unit || "";
             updatedFormData.allocated_quantity = "100";
             updatedFormData.rate = "450.5";
             updatedFormData.source_of_receipt = "PWD";
-            updatedFormData.scheme_name = "MGNREGA";
             updatedFormData.amount_of_farmer_share = "10000";
             updatedFormData.amount_of_subsidy = "20000";
             updatedFormData.total_amount = "30000";
@@ -2963,6 +3002,66 @@ const Registration = () => {
                 >
                   <Row>
                     <Col xs={12} sm={6} md={2}>
+                      <Form.Group className="mb-2" controlId="scheme_name">
+                        <Form.Label className="small-fonts fw-bold">
+                          {translations.schemeName}
+                        </Form.Label>
+                        {otherMode.scheme_name ? (
+                          <div className="d-flex">
+                            <Form.Control
+                              type="text"
+                              name="scheme_name"
+                              value={formData.scheme_name}
+                              onChange={handleChange}
+                              isInvalid={!!errors.scheme_name}
+                              className="compact-input"
+                              placeholder="योजना का नाम दर्ज करें"
+                            />
+                            <Button
+                              variant="outline-secondary"
+                              size="sm"
+                              className="ms-1"
+                              onClick={() => {
+                                setOtherMode((prev) => ({
+                                  ...prev,
+                                  scheme_name: false,
+                                }));
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  scheme_name: "",
+                                }));
+                              }}
+                              title="विकल्प दिखाएं"
+                            >
+                              ↺
+                            </Button>
+                          </div>
+                        ) : (
+                          <Form.Select
+                            name="scheme_name"
+                            value={formData.scheme_name}
+                            onChange={handleChange}
+                            isInvalid={!!errors.scheme_name}
+                            className="compact-input"
+                            disabled={isLoadingFilters}
+                          >
+                            <option value="">
+                              {translations.selectOption}
+                            </option>
+                            {schemeNames.map((scheme, index) => (
+                              <option key={index} value={scheme}>
+                                {scheme}
+                              </option>
+                            ))}
+                            <option value="Other">अन्य</option>
+                          </Form.Select>
+                        )}
+                        <Form.Control.Feedback type="invalid">
+                          {errors.scheme_name}
+                        </Form.Control.Feedback>
+                      </Form.Group>
+                    </Col>
+                    <Col xs={12} sm={6} md={2}>
                       <Form.Group className="mb-2" controlId="investment_name">
                         <Form.Label className="small-fonts fw-bold">
                           {translations.investmentName}
@@ -3011,7 +3110,7 @@ const Registration = () => {
                             <option value="">
                               {translations.selectOption}
                             </option>
-                            {formOptions.investment_name.map((inv, index) => (
+                            {componentNames.map((inv, index) => (
                               <option key={index} value={inv}>
                                 {inv}
                               </option>
@@ -3076,7 +3175,7 @@ const Registration = () => {
                             <option value="">
                               {translations.selectOption}
                             </option>
-                            {formOptions.sub_investment_name.map(
+                            {subComponentNames.map(
                               (subInv, index) => (
                                 <option key={index} value={subInv}>
                                   {subInv}
@@ -3143,7 +3242,7 @@ const Registration = () => {
                             <option value="">
                               {translations.selectOption}
                             </option>
-                            {formOptions.unit.map((unit, index) => (
+                            {unitNames.map((unit, index) => (
                               <option key={index} value={unit}>
                                 {unit}
                               </option>
@@ -3313,71 +3412,6 @@ const Registration = () => {
                         )}
                         <Form.Control.Feedback type="invalid">
                           {errors.source_of_receipt}
-                        </Form.Control.Feedback>
-                      </Form.Group>
-                    </Col>
-                    <Col xs={12} sm={6} md={2}>
-                      <Form.Group className="mb-2" controlId="scheme_name">
-                        <Form.Label className="small-fonts fw-bold">
-                          {translations.schemeName}
-                        </Form.Label>
-                        {otherMode.scheme_name ? (
-                          <div className="d-flex">
-                            <Form.Control
-                              type="text"
-                              name="scheme_name"
-                              value={formData.scheme_name}
-                              onChange={handleChange}
-                              isInvalid={!!errors.scheme_name}
-                              className="compact-input"
-                              placeholder="योजना का नाम दर्ज करें"
-                            />
-                            <Button
-                              variant="outline-secondary"
-                              size="sm"
-                              className="ms-1"
-                              onClick={() => {
-                                setOtherMode((prev) => ({
-                                  ...prev,
-                                  scheme_name: false,
-                                }));
-                                setFormData((prev) => ({
-                                  ...prev,
-                                  scheme_name: "",
-                                }));
-                              }}
-                              title="विकल्प दिखाएं"
-                            >
-                              ↺
-                            </Button>
-                          </div>
-                        ) : (
-                          <Form.Select
-                            name="scheme_name"
-                            value={formData.scheme_name}
-                            onChange={handleChange}
-                            isInvalid={!!errors.scheme_name}
-                            className="compact-input"
-                            disabled={isLoadingFilters}
-                          >
-                            <option value="">
-                              {translations.selectOption}
-                            </option>
-                            {[
-                              ...new Set([
-                                ...filterOptions.scheme_name,
-                                ...schemeOptions,
-                              ]),
-                            ].map((scheme, index) => (
-                              <option key={index} value={scheme}>
-                                {scheme}
-                              </option>
-                            ))}
-                            <option value="Other">अन्य</option>
-                          </Form.Select>
-                        )}
-                        <Form.Control.Feedback type="invalid">
-                          {errors.scheme_name}
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
@@ -4067,7 +4101,7 @@ const Registration = () => {
                             options={[
                               ...new Set([
                                 ...filterOptions.scheme_name,
-                                ...schemeOptions,
+                                ...schemeNames,
                               ]),
                             ].map((option) => ({
                               value: option,
