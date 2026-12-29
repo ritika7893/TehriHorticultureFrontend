@@ -92,9 +92,9 @@ function NavbarWrapper() {
     "/AdminSpicesReport",
     "/AdminFlowerReport",
     "/TrainingRegistration",
-    "/KisanAvedan",
-    "/DragfruitsAndKiwi",
-    "/KiwiFruits",
+  
+    
+   
     "/CenterTrainingRegistration",
     "/UdyanGhatakVivran"
   ]);
@@ -218,7 +218,7 @@ function AppContent() {
          <Route
           path="/KisanAvedan"
           element={
-            <ProtectedRoute allowedLoginTypes={["demand"]}>
+            <ProtectedRoute allowedLoginTypes={["admin","demand"]}>
               <KisanAavedan />
             </ProtectedRoute>
           }
