@@ -38,6 +38,10 @@ const CENTER_LINKS_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/center-links";
 const CENTERS_API_URL =
   "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/get-centers";
+const CENTER_LINK_DETAILS_API_URL =
+  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/api/center-link-details-bycenter/";
+const CENTER_MEDIA_BASE_URL =
+  "https://dhotehri.in/tehrihorticulture/tehrihorticulture_backend/media/";
 const CENTER_LIBRARY_SHARE_URL = "https://dhokotdwar.in/LibrarySystem";
 
 const LibrarySystem = () => {
@@ -73,6 +77,9 @@ const LibrarySystem = () => {
   const [requirements, setRequirements] = useState([]);
   const [centers, setCenters] = useState([]);
   const [selectedRequirement, setSelectedRequirement] = useState(null);
+  const [selectedCenterDetails, setSelectedCenterDetails] = useState([]);
+  const [centerDetailsLoading, setCenterDetailsLoading] = useState(false);
+  const [centerDetailsError, setCenterDetailsError] = useState("");
   const [editingRequirement, setEditingRequirement] = useState(null);
   const [requirementDeletingId, setRequirementDeletingId] = useState(null);
   const [shareRequirement, setShareRequirement] = useState(null);
@@ -172,6 +179,17 @@ const LibrarySystem = () => {
 
     return `${cleanBase}/${cleanFile}`;
   };
+
+  const getCenterFileUrl = (file) => {
+    if (!file) return "";
+    if (/^https?:\/\//i.test(file)) return file;
+    return `${CENTER_MEDIA_BASE_URL}${String(file).replace(/^\/+/, "")}`;
+  };
+
+  const getCenterFileValue = (file) =>
+    typeof file === "string"
+      ? file
+      : file?.file_url || file?.url || file?.file || file?.path || "";
 
   // =====================================================
   // FETCH CATEGORIES
@@ -786,34 +804,53 @@ const LibrarySystem = () => {
   };
 
   const openRequirementView = async (requirement) => {
+    setSelectedRequirement(requirement);
+    setSelectedCenterDetails([]);
+    setCenterDetailsError("");
+    setShowRequirementView(true);
+    setCenterDetailsLoading(true);
+
     try {
-      if (!requirement?.id) {
-        setSelectedRequirement(requirement);
-        setShowRequirementView(true);
-        return;
+      const response = await axios.get(CENTER_LINK_DETAILS_API_URL, {
+        headers: getHeaders(),
+      });
+      const payload = response?.data;
+      if (payload?.success === false) {
+        throw new Error(payload?.message || "Unable to load centre details.");
       }
 
-      const response = await axios.get(
-        `${CENTER_LINKS_API_URL}/${requirement.id}/`,
-        {
-          headers: getHeaders(),
-        },
+      const centerLinks = Array.isArray(payload?.center_link)
+        ? payload.center_link
+        : [];
+      const details = Array.isArray(payload?.details) ? payload.details : [];
+      const matchingLink = centerLinks.find(
+        (item) => String(item?.id) === String(requirement?.id),
+      );
+      const matchingDetails = details.filter(
+        (item) =>
+          String(item?.center_link?.id ?? item?.center_link) ===
+          String(requirement?.id),
       );
 
-      const data = response?.data?.data || response?.data || requirement;
-      setSelectedRequirement(data);
-      setShowRequirementView(true);
+      setSelectedRequirement(matchingLink || requirement);
+      setSelectedCenterDetails(matchingDetails);
     } catch (error) {
-      console.error("Center link detail fetch error:", error);
-      // If detail GET fails, still allow the user to view the data already
-      // available in the list response.
-      setSelectedRequirement(requirement);
-      setShowRequirementView(true);
+      console.error("Center link details fetch error:", error);
+      setCenterDetailsError(
+        error.response?.data?.message ||
+          error.response?.data?.detail ||
+          error.message ||
+          "Unable to load centre details.",
+      );
+    } finally {
+      setCenterDetailsLoading(false);
     }
   };
 
   const closeRequirementView = () => {
     setSelectedRequirement(null);
+    setSelectedCenterDetails([]);
+    setCenterDetailsError("");
     setShowRequirementView(false);
   };
 
@@ -1170,10 +1207,10 @@ const LibrarySystem = () => {
   // =====================================================
   const getFileIcon = (fileUrl) => {
     if (!fileUrl) return <FaFileAlt />;
-    const extension = fileUrl.split(".").pop().toLowerCase();
+    const extension = fileUrl.split(/[?#]/)[0].split(".").pop().toLowerCase();
 
     if (extension === "pdf") return <FaFilePdf />;
-    if (["jpg", "jpeg", "png", "webp"].includes(extension))
+    if (["avif", "gif", "jpg", "jpeg", "png", "svg", "webp"].includes(extension))
       return <FaFileImage />;
     if (["doc", "docx"].includes(extension)) return <FaFileWord />;
     if (["xls", "xlsx", "csv"].includes(extension)) return <FaFileExcel />;
@@ -1979,7 +2016,60 @@ const LibrarySystem = () => {
                 </button>
               </div>
 
-              <div className="library-requirement-view-content">
+              <div className="library-requirement-view-content has-center-details">
+                {centerDetailsLoading ? (
+                  <div className="library-requirement-files-loading" role="status">Loading centre details...</div>
+                ) : centerDetailsError ? (
+                  <div className="library-requirement-files-error" role="alert">{centerDetailsError}</div>
+                ) : selectedCenterDetails.length === 0 ? (
+                  <div className="library-no-uploaded-files">No details available.</div>
+                ) : (
+                  <div className="library-uploaded-files-table-wrapper">
+                    <table className="library-uploaded-files-table">
+                      <thead>
+                        <tr>
+                          <th>S.No.</th>
+                          <th>Center Name</th>
+                          <th>Remark</th>
+                          <th>Files</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {selectedCenterDetails.map((detail, rowIndex) => {
+                          const files = Array.isArray(detail?.multi_file) ? detail.multi_file : [];
+                          return (
+                            <tr key={detail.id ?? rowIndex}>
+                              <td>{rowIndex + 1}</td>
+                              <td>{detail.center_name || "-"}</td>
+                              <td>{detail.remark || "-"}</td>
+                              <td>
+                                {files.length === 0 ? "-" : (
+                                  <div className="library-center-detail-files">
+                                    {files.map((file, fileIndex) => {
+                                      const fileValue = getCenterFileValue(file);
+                                      if (!fileValue) return null;
+                                      const fileUrl = getCenterFileUrl(fileValue);
+                                      const fileName = String(fileValue).split(/[?#]/)[0].split("/").pop() || `File ${fileIndex + 1}`;
+                                      return (
+                                        <a className="library-uploaded-file-view-btn" key={`${fileName}-${fileIndex}`} href={fileUrl} target="_blank" rel="noopener noreferrer" title={`Open or download ${fileName}`} download={fileName}>
+                                          <span className="library-uploaded-file-name">
+                                            {getFileIcon(fileValue)}
+                                            <span>{fileName}</span>
+                                          </span>
+                                          <FaDownload />
+                                        </a>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
                 <div className="library-requirement-detail-card">
                   <span>Kendra Name</span>
                   <strong>

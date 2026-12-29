@@ -882,6 +882,17 @@
   overflow-y: auto;
 }
 
+.library-requirement-view-content.has-center-details > .library-requirement-detail-card {
+  display: none;
+}
+
+.library-center-detail-files {
+  min-width: 180px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .library-requirement-detail-card {
   display: flex;
   flex-direction: column;
