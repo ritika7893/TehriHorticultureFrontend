@@ -129,8 +129,20 @@ const CenterTrainingRegistration = () => {
 
   const loadRecords = useCallback(async () => {
     setLoading(true);
+    setMessage({ type: "", text: "" });
     try {
-      const response = await fetch(API_URL);
+      if (!centerName) {
+        setRecords([]);
+        setMessage({
+          type: "danger",
+          text: "Logged-in centre details are unavailable.",
+        });
+        return false;
+      }
+
+      const response = await fetch(
+        `${API_URL}?centre_name=${encodeURIComponent(centerName)}`,
+      );
       const data = await readResponse(response);
 
       if (!response.ok) {
@@ -139,7 +151,9 @@ const CenterTrainingRegistration = () => {
         );
       }
 
-      const loadedRecords = getItems(data);
+      const loadedRecords = getItems(data).filter(
+        (record) => String(record?.centre_name ?? "").trim() === centerName,
+      );
       setRecords(loadedRecords);
       setSelectedIds((current) =>
         current.filter((id) =>
@@ -156,7 +170,7 @@ const CenterTrainingRegistration = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [centerName]);
 
   useEffect(() => {
     loadRecords();
